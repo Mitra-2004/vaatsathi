@@ -1,0 +1,5 @@
+{
+  "name": "VaatSathi",
+  "description": "An accessible Marathi, Hindi and English copilot for Pune Metro Line 3.",
+  "requestFramePermissions": ["microphone", "camera", "geolocation"]
+}

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111121">
+  <meta name="description" content="VaatSathi helps you read a metro sign, ask in Marathi, Hindi or English, and plan the last mile in Pune.">
+  <title>VaatSathi · Pune Metro Guide</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/mobility.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body data-line="pink">
+  <div id="metro-loader" class="metro-loader" hidden aria-hidden="true">
+    <div class="loader-board">
+      <span class="loader-label">PUNE METRO</span>
+      <strong lang="mr">पुणे मेट्रो</strong>
+      <div class="loader-rail"><i></i><i></i><i></i><span class="loader-train"><b></b><b></b><b></b></span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const preview = new URLSearchParams(location.search).get('intro') === '1';
+      if (!preview) {
+        try { if (sessionStorage.getItem('metro-intro-seen')) return; } catch {}
+      }
+      const loader = document.getElementById('metro-loader');
+      loader.hidden = false;
+      const timer = setTimeout(() => { loader.hidden = true; }, 1600);
+      loader.addEventListener('animationend', event => {
+        if (event.target === loader) { clearTimeout(timer); loader.hidden = true; }
+      }, { once:false });
+      try { sessionStorage.setItem('metro-intro-seen','1'); } catch {}
+    })();
+  </script>
+  <a class="skip" href="#assistant" data-t="skip">Skip to assistant</a>
+  <header class="site-head">
+    <div class="head-inner">
+      <a class="brand" href="/" aria-label="VaatSathi">
+        <img width="40" height="40" src="/icon.svg" alt="">
+        <span>VaatSathi <small lang="mr">वाटसाथी</small></span>
+      </a>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" lang="mr" data-lang="mr">मराठी</button>
+        <button type="button" lang="hi" data-lang="hi">हिन्दी</button>
+        <button type="button" lang="en" data-lang="en" aria-pressed="true">English</button>
+      </div>
+    </div>
+  </header>
+  <main id="assistant" tabindex="-1">
+    <section class="intro metro-hero">
+      <div class="hero-copy">
+        <p class="line-label" id="hero-line">Pune Metro · Pink Line</p>
+        <h1><span data-m="hero1">Beyond stations.</span><br><em data-m="hero2">Towards destinations.</em></h1>
+        <p class="intro-copy" data-m="intro">Plan your trip across Pune, compare the last mile and get help in the language you use every day.</p>
+        <div class="hero-actions"><a class="hero-cta" href="#journey" data-m="start">Plan my commute</a><a href="#sign-assistant" data-m="signCta">Read a sign</a><a class="intro-replay" id="replay-intro" href="/?intro=1" data-m="replayIntro">Replay intro</a></div>
+      </div>
+      <div class="hero-board" aria-hidden="true">
+        <div class="hero-sign"><span id="hero-number">03</span><span>PUNE METRO<br><small>पुणे मेट्रो</small></span></div>
+        <div class="hero-tracks"><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div>
+        <div class="hero-termini"><span id="hero-from">Maan</span><span id="hero-to">District Court</span></div>
+      </div>
+    </section>
+    <nav class="line-picker" aria-label="Metro lines" data-m-label="linePicker">
+      <button type="button" data-line-choice="purple" aria-pressed="false"><span class="line-dot">1</span><span><strong data-line-title="purple">Purple Line</strong><small data-line-ends="purple">PCMC → Swargate</small></span></button>
+      <button type="button" data-line-choice="blue" aria-pressed="false"><span class="line-dot">2</span><span><strong data-line-title="blue">Blue Line</strong><small data-line-ends="blue">Vanaz → Ramwadi</small></span></button>
+      <button type="button" data-line-choice="pink" aria-pressed="true"><span class="line-dot">3</span><span><strong data-line-title="pink">Pink Line</strong><small data-line-ends="pink">Maan → District Court</small></span></button>
+    </nav>
+
+    <section class="station-board" id="stations-board" aria-labelledby="station-heading">
+      <div class="station-head">
+        <div><h2 id="station-heading" data-m="stationBoard">Stations</h2><p id="station-board-summary"></p></div>
+        <button class="quiet station-locate" type="button" id="locate-station"><span data-icon="locate"></span><span data-m="locateStation">Find nearby station</span></button>
+      </div>
+      <div class="station-location"><p id="station-status" role="status" aria-live="polite"></p><button class="quiet" id="confirm-station" type="button" hidden data-m="confirmStation">Use this station</button><button class="quiet" id="clear-station" type="button" hidden data-m="clearStation">Clear</button></div>
+      <ol id="station-track" class="station-track"></ol>
+      <div class="station-foot"><div><p data-m="stationNote">Tap a station to mark your location.</p><a class="geo-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-m="osm">Station locations © OpenStreetMap contributors</a></div><a class="source" id="line-source" href="https://www.pmrda.gov.in/en/pune-metro-line-3/" target="_blank" rel="noopener"><span data-t="source">Official corridor information</span><span data-icon="external"></span></a></div>
+    </section>
+
+    <section class="mobility" id="journey" aria-labelledby="journey-heading">
+      <div class="mobility-heading">
+        <div><h2 id="journey-heading" data-m="journey">Plan your commute</h2><p data-m="journeySub">See where to change trains, connect the first and last mile, and compare the cost of a regular trip.</p></div>
+      </div>
+      <div class="commute-grid">
+        <form id="journey-form" class="mobility-card">
+          <div class="field-row">
+            <div><label class="field-label" for="journey-origin" data-m="origin">Start address (optional)</label><input id="journey-origin" maxlength="140" autocomplete="off" data-m-placeholder="originHint" placeholder="e.g. Home or a landmark"></div>
+            <div><label class="field-label" for="journey-destination" data-m="destination">Final destination (optional)</label><input id="journey-destination" maxlength="140" autocomplete="off" data-m-placeholder="destHint" placeholder="e.g. College or office"></div>
+          </div>
+          <div class="field-row">
+            <div><label class="field-label" for="board-station" data-m="board">Board at</label><select id="board-station"></select></div>
+            <div><label class="field-label" for="leave-station" data-m="leave">Get off at</label><select id="leave-station"></select></div>
+          </div>
+          <details class="timing">
+            <summary data-m="timing">Calculate when to leave</summary>
+            <div class="field-row">
+              <div><label class="field-label" for="arrival" data-m="arrival">Arrive by (Pune time)</label><input id="arrival" type="time"></div>
+              <div><label class="field-label" for="trip-minutes" data-m="tripMinutes">Your travel estimate (min)</label><input id="trip-minutes" type="number" min="0" max="1440" step="1" inputmode="numeric" placeholder="45"></div>
+            </div>
+            <label class="field-label" for="trip-buffer" data-m="buffer">Extra minutes for delays</label>
+            <input id="trip-buffer" type="number" min="0" max="180" step="1" inputmode="numeric" value="10">
+          </details>
+          <div class="journey-controls">
+            <button class="submit" type="submit"><span data-m="plan">Build journey</span><span aria-hidden="true">↗</span></button>
+            <button class="quiet" id="saved-trip" type="button" hidden data-m="saved">Use saved trip</button>
+          </div>
+          <p id="journey-status" class="status" role="status"></p>
+          <div id="journey-output" class="journey-output" hidden tabindex="-1"></div>
+        </form>
+        <section class="mobility-card commute-feed" aria-labelledby="feed-heading">
+          <h3 id="feed-heading" data-m="conditions">Crowds and feeder buses</h3>
+          <label class="field-label" for="feed-station" data-m="chooseStation">Check a station</label>
+          <select id="feed-station"></select>
+          <div id="feed-output" class="feed-output" aria-live="polite"></div>
+          <details class="timing"><summary data-m="diary">My crowd diary</summary>
+            <label class="field-label" for="crowd-observation" data-m="crowdLabel">What did you observe?</label>
+            <select id="crowd-observation"><option value="low" data-m="crowdLow">Light</option><option value="medium" data-m="crowdMedium">Moderate</option><option value="high" data-m="crowdHigh">Busy</option></select>
+            <button class="quiet" id="store-crowd" type="button" data-m="storeCrowd">Save to this device</button>
+            <output id="crowd-local" aria-live="polite"></output>
+          </details>
+        </section>
+      </div>
+      <div class="commute-grid secondary-tools">
+        <section class="mobility-card" aria-labelledby="cost-heading">
+          <h3 id="cost-heading" data-m="cost">Compare commute costs</h3>
+          <p data-m="costNote">Enter your own per-trip totals to compare the same journey. Use the same direction for both.</p>
+          <form id="cost-form">
+            <div class="field-row">
+              <div><label class="field-label" for="cost-current" data-m="current">Usual trip (₹)</label><input id="cost-current" type="number" min="0" max="10000" step="0.01" inputmode="decimal" required></div>
+              <div><label class="field-label" for="cost-new" data-m="alternative">Metro + connections (₹)</label><input id="cost-new" type="number" min="0" max="10000" step="0.01" inputmode="decimal" required></div>
+            </div>
+            <label class="field-label cost-label" for="cost-trips" data-m="trips">One-way trips per month</label>
+            <input id="cost-trips" type="number" min="1" max="180" step="1" inputmode="numeric" value="44" required>
+            <button class="quiet" type="submit" data-m="compare">Compare costs</button>
+            <output id="cost-output" aria-live="polite"></output>
+          </form>
+        </section>
+        <section class="mobility-card" aria-labelledby="access-heading">
+          <h3 id="access-heading" data-m="access">Access and station support</h3>
+          <p data-m="accessNote">Ask station staff to confirm a lift or step-free exit. Keep a trip link ready to share with someone you trust.</p>
+          <a id="station-help" class="quiet" href="https://punemetrorail.org/customer-care?lang=en-US" target="_blank" rel="noopener noreferrer" data-m="stationHelp">Operator help and contacts ↗</a>
+          <form id="civic-form">
+            <label class="field-label" for="civic-issue" data-m="report">Log a station issue</label>
+            <select id="civic-issue">
+              <option value="lift" data-m="issueLift">Lift or step-free access</option>
+              <option value="sign" data-m="issueSign">Unclear or missing signs</option>
+              <option value="connection" data-m="issueBus">Missing feeder connection</option>
+              <option value="pedestrian" data-m="issueWalk">Footpath or crossing issue</option>
+              <option value="crowd" data-m="issueCrowd">Crowding</option>
+              <option value="safety" data-m="issueSafety">Safety concern</option>
+              <option value="ticket" data-m="issueTicket">Ticketing issue</option>
+            </select>
+            <label class="field-label cost-label" for="issue-note" data-m="issueNote">Note (optional, no personal information)</label><input id="issue-note" maxlength="150" autocomplete="off">
+            <p class="small-note" data-m="reportNote">Uses the station selected above. Notes stay on this device until you download them.</p>
+            <div class="civic-actions"><button class="quiet" type="submit" data-m="log">Save issue</button><button class="quiet" id="export-issues" type="button" data-m="export">Download CSV</button></div>
+            <output id="civic-output" aria-live="polite"></output><p id="civic-summary" class="small-note"></p>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <div class="layout" id="sign-assistant">
+      <section class="panel" aria-labelledby="panel-title">
+        <div class="mode" role="group" data-label="serviceLabel" aria-label="Choose assistance">
+          <button type="button" data-mode="sign" aria-pressed="true"><span data-icon="scan"></span><span data-t="sign">Read a sign</span></button>
+          <button type="button" data-mode="last" aria-pressed="false"><span data-icon="route"></span><span data-t="last">Plan last mile</span></button>
+        </div>
+        <div class="panel-body">
+          <div class="panel-heading">
+            <h2 id="panel-title" data-t="signHead">What does this sign say?</h2>
+            <p id="panel-note" data-t="signSub">Add a photo, speak, or type a question.</p>
+          </div>
+          <p id="demo-note" class="notice" hidden data-t="demoNotice">Practice mode is available. Live help requires a Gemini connection.</p>
+          <form id="ask-form">
+            <div id="routes-fields" hidden>
+              <label class="field-label" for="station" data-t="station">Starting station</label>
+              <input id="station" list="stations" maxlength="150" autocomplete="off" data-placeholder="stationPlace" placeholder="e.g. Wakad Chowk">
+              <datalist id="stations"></datalist>
+              <div class="field-row">
+                <div>
+                  <label class="field-label" for="exit" data-t="exit">Exit or landmark (optional)</label>
+                  <input id="exit" maxlength="150" data-placeholder="exitPlace" placeholder="Enter the exit shown on the board">
+                </div>
+                <div>
+                  <label class="field-label" for="destination" data-t="destination">Destination</label>
+                  <input id="destination" maxlength="170" data-placeholder="destPlace" placeholder="e.g. Balewadi High Street">
+                </div>
+              </div>
+              <button class="quiet" id="gps" type="button"><span data-icon="locate"></span><span data-t="gps">Use my location</span></button>
+              <label class="check" id="at-exit-wrap" hidden><input type="checkbox" id="at-exit"><span data-t="atExit">I’m outside at the station exit</span></label>
+              <label class="field-label" for="preference" data-t="preference">How would you like to travel?</label>
+              <select id="preference">
+                <option value="walk" data-t="walk">Walk</option>
+                <option value="transit" data-t="transit">Bus / transit</option>
+                <option value="auto" data-t="auto">Auto</option>
+              </select>
+              <label class="check"><input type="checkbox" id="step-free"><span data-t="stepFree">I need a step-free route</span></label>
+            </div>
+
+            <div class="input-actions">
+              <label class="capture" for="photo" tabindex="0" role="button">
+                <span class="action-icon" data-icon="camera"></span>
+                <span><strong data-t="photo">Add a photo</strong><small data-t="photoSub">Sign, exit board or map</small></span>
+              </label>
+              <input id="photo" class="visually-hidden" type="file" accept="image/*" tabindex="-1">
+              <button class="capture" type="button" id="record" aria-pressed="false">
+                <span class="action-icon" data-icon="mic"></span>
+                <span><strong id="record-label" data-t="voice">Ask by voice</strong><small id="record-sub" data-t="voiceSub">Record a question</small></span>
+              </button>
+            </div>
+            <div id="attachments" class="attachments" hidden>
+              <div id="photo-chip" hidden><img id="photo-preview" alt=""><button type="button" id="remove-photo" data-t="removePhoto">Remove photo</button></div>
+              <div id="audio-chip" hidden><audio id="recording-preview" controls></audio><button type="button" id="remove-audio" data-t="removeAudio">Remove recording</button></div>
+            </div>
+            <label class="field-label" for="question" id="question-label" data-t="question">Your question</label>
+            <textarea id="question" maxlength="400" rows="2" data-placeholder="signPlace" placeholder="e.g. Which way is the lift?"></textarea>
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+            <button class="submit" id="submit" type="submit"><span id="submit-label" data-t="help">Get my next step</span><span data-icon="arrow"></span></button>
+            <p class="privacy" data-t="privacy">Live help sends your selected photo, recording and location to Google.</p>
+          </form>
+
+          <section id="result" class="result" hidden tabindex="-1" aria-labelledby="next">
+            <p id="result-tag" class="result-tag" data-t="next">Your next step</p>
+            <h2 id="next"></h2>
+            <p id="detail"></p>
+            <div id="grounding" hidden>
+              <p id="ground-text" lang="en"></p>
+              <ul id="sources"></ul>
+            </div>
+            <button id="listen" class="quiet" type="button"><span data-icon="audio"></span><span id="listen-label" data-t="listen">Listen</span></button>
+            <audio id="speech-preview" class="speech" controls hidden></audio>
+            <div id="route-options" hidden></div>
+            <dl id="evidence" hidden></dl>
+          </section>
+        </div>
+      </section>
+
+      <aside aria-label="Metro line information" data-m-label="lineInfo">
+        <section class="practice">
+          <span class="practice-icon" data-icon="spark"></span>
+          <div><h2 data-t="practice">Try a practice sign</h2><p data-t="practiceSub">See how VaatSathi explains an exit board in your language.</p>
+          <button id="example" type="button" class="quiet"><span data-t="example">Use sample sign</span><span data-icon="arrow"></span></button></div>
+        </section>
+      </aside>
+    </div>
+    <details class="vision"><summary data-m="about">About VaatSathi</summary><p data-m="vision">VaatSathi helps Pune commuters put an entire journey together in one place. Its goals are to lower everyday travel costs, make public transport easier to use independently, and highlight recurring accessibility and connection gaps.</p></details>
+  </main>
+  <footer><strong>VaatSathi</strong><span data-t="track">Civic and Community Tools</span><span data-t="team">Ved Khairnar (Lead) · Yugraj Mangate · Rajesh Kakade · Gaurav Ghanwat</span></footer>
+</body>
+</html>
