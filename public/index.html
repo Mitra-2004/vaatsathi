@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111121">
   <meta name="description" content="VaatSathi helps you read a metro sign, ask in Marathi, Hindi or English, and plan the last mile in Pune.">
-  <title>VaatSathi · Pune Metro Guide</title>
+  <title>VaatSathi 3.0 · Pune Metro Guide</title>
+  <link rel="manifest" href="/metro.webmanifest">
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/mobility.css">
+  <link rel="stylesheet" href="/metro-hub.css">
   <script type="module" src="/app.js"></script>
+  <script type="module" src="/metro-hub.mjs"></script>
 </head>
 <body data-line="pink">
   <div id="metro-loader" class="metro-loader" hidden aria-hidden="true">
@@ -55,7 +58,7 @@
         <p class="line-label" id="hero-line">Pune Metro · Pink Line</p>
         <h1><span data-m="hero1">Beyond stations.</span><br><em data-m="hero2">Towards destinations.</em></h1>
         <p class="intro-copy" data-m="intro">Plan your trip across Pune, compare the last mile and get help in the language you use every day.</p>
-        <div class="hero-actions"><a class="hero-cta" href="#journey" data-m="start">Plan my commute</a><a href="#sign-assistant" data-m="signCta">Read a sign</a><a class="intro-replay" id="replay-intro" href="/?intro=1" data-m="replayIntro">Replay intro</a></div>
+        <div class="hero-actions"><a class="hero-cta" href="#journey" data-m="start">Plan my commute</a><a href="#sign-assistant" data-m="signCta">Read a sign</a><a href="#metro-hub">Metro Hub 3.0</a><a class="intro-replay" id="replay-intro" href="/?intro=1" data-m="replayIntro">Replay intro</a></div>
       </div>
       <div class="hero-board" aria-hidden="true">
         <div class="hero-sign"><span id="hero-number">03</span><span>PUNE METRO<br><small>पुणे मेट्रो</small></span></div>
@@ -246,6 +249,180 @@
       </aside>
     </div>
     <details class="vision"><summary data-m="about">About VaatSathi</summary><p data-m="vision">VaatSathi helps Pune commuters put an entire journey together in one place. Its goals are to lower everyday travel costs, make public transport easier to use independently, and highlight recurring accessibility and connection gaps.</p></details>
+    <section class="v3" id="metro-hub" aria-labelledby="hub-title">
+      <header class="mobility-heading">
+        <p class="v3-label">VAATSATHI 3.0</p>
+        <h2 id="hub-title">Metro Hub</h2>
+        <p>Plan around your deadline, explore conditions and find help for every part of the journey.</p>
+      </header>
+      <nav class="v3-nav" aria-label="Metro Hub sections">
+        <a href="#hub-route">Route copilot</a><a href="#hub-network">Network and crowd</a>
+        <a href="#hub-safety">Safety</a><a href="#hub-community">Community</a>
+        <a href="#hub-guide">Rider guide</a><a href="#hub-data">Data and demo</a>
+      </nav>
+
+      <section class="mobility-card" id="hub-route" aria-labelledby="hub-route-title">
+        <h3 id="hub-route-title">Route copilot</h3>
+        <form id="v3-route">
+          <div class="v3-fields">
+            <label>Board at<select name="from" data-v3-station data-boardable required></select></label>
+            <label>Get off at<select name="to" data-v3-station data-boardable required></select></label>
+            <label>Start time · Pune<input name="start" type="time" required></label>
+            <label>Arrive by · Pune<input name="deadline" type="time"></label>
+            <label>Total budget · ₹<input name="budget" type="number" min="0" max="10000" placeholder="Optional"></label>
+            <label>First mile · minutes<input name="first" type="number" min="0" max="180" value="0"></label>
+            <label>Last mile · minutes<input name="last" type="number" min="0" max="180" value="0"></label>
+            <label>First and last mile cost · ₹<input name="extra" type="number" min="0" max="10000" value="0"></label>
+            <label>Start location<input name="origin" maxlength="120" placeholder="Optional, for Maps only"></label>
+            <label>Final destination<input name="destination" maxlength="120" placeholder="Optional, for Maps only"></label>
+          </div>
+          <div class="v3-actions">
+            <label><input type="checkbox" name="access"> Prefer step-free travel</label>
+            <label><input type="checkbox" name="crowd"> Prefer fewer crowds</label>
+          </div>
+          <div class="v3-actions">
+            <button class="v3-primary">Compare departures</button>
+            <button type="button" data-v3-action="next">Missed the train</button>
+            <label>Current confirmed station<select id="v3-recovery" data-v3-station data-boardable></select></label>
+            <button type="button" data-v3-action="recover">Replan from this station</button>
+          </div>
+        </form>
+        <p id="v3-route-status" role="status"></p>
+        <div id="v3-options" class="v3-grid"></div>
+        <div class="v3-actions" id="v3-route-actions" hidden>
+          <label>Ask about this itinerary <input id="v3-route-question" maxlength="180" placeholder="Optional. Leave out personal details."></label>
+          <button type="button" data-v3-action="explain">Explain with Gemini</button>
+          <button type="button" data-v3-action="save-trip">Save itinerary offline</button>
+          <button type="button" data-v3-action="share-trip">Copy trip link for family</button>
+        </div>
+        <p id="v3-explanation" role="status"></p>
+        <p id="v3-saved"></p>
+      </section>
+
+      <section class="mobility-card" id="hub-network" aria-labelledby="hub-network-title">
+        <h3 id="hub-network-title">Network and crowd</h3>
+        <p id="v3-network-state"></p>
+        <div id="v3-lines" class="v3-grid"></div>
+        <div class="v3-network">
+          <div id="v3-map" class="v3-map" aria-label="Station map. An accessible station selector follows."></div>
+          <div>
+            <label>Station details<select id="v3-station" data-v3-station></select></label>
+            <article id="v3-station-info"></article>
+            <p>Anonymous crowd report</p>
+            <div class="v3-actions">
+              <button type="button" data-crowd="light">Light</button><button type="button" data-crowd="moderate">Moderate</button>
+              <button type="button" data-crowd="packed">Packed</button>
+            </div>
+            <label><input id="v3-share-report" type="checkbox"> Share this report when community sync is enabled</label>
+          </div>
+        </div>
+        <div class="v3-actions">
+          <label>Heatmap corridor<select id="v3-heat-line">
+            <option value="purple">Purple Line</option><option value="blue">Blue Line</option><option value="pink" selected>Pink Line</option>
+          </select></label>
+          <label>Time band<select id="v3-band">
+            <option value="0">Now</option><option value="15">In 15 minutes</option><option value="30">In 30 minutes</option><option value="60">In an hour</option>
+          </select></label>
+        </div>
+        <div id="v3-heatmap" class="v3-heatmap" aria-label="Station crowd heatmap"></div>
+      </section>
+
+      <section class="mobility-card" id="hub-safety" aria-labelledby="hub-safety-title">
+        <h3 id="hub-safety-title">Safety and accessibility</h3>
+        <p>For urgent help, call or speak to station staff. The app’s reports do not dispatch emergency services. Tell staff your station and direction, and say if you need a lift or step-free assistance.</p>
+        <div class="v3-actions">
+          <a class="v3-primary" href="tel:112">Call India emergency services · 112</a>
+          <a href="tel:18002705501">Call Pune Metro control room · 1800 270 5501</a>
+          <a href="https://www.mha.gov.in/emergency-response-support-system-erss" target="_blank" rel="noopener">Emergency number source</a>
+          <a href="https://punemetrorail.org/customer-care?lang=en-US" target="_blank" rel="noopener">Metro contact source</a>
+        </div>
+        <p id="v3-last-safety"></p>
+        <details>
+          <summary>Report an incident or a street hazard</summary>
+          <form id="v3-safety-form">
+            <div class="v3-fields">
+              <label>Report type<select name="kind"><option value="incident">Incident</option><option value="hazard">Street hazard</option></select></label>
+              <label>Nearby station<select name="station" data-v3-station required></select></label>
+              <label>Category<select name="category"><option value="access">Accessibility</option><option value="hazard">Street or platform hazard</option><option value="security">Security</option><option value="medical">Medical</option></select></label>
+              <label>People affected<input name="people" type="number" min="1" max="100" value="1"></label>
+              <label>Short description<input name="title" maxlength="70" required></label>
+              <label>Details without personal information<textarea name="detail" maxlength="220"></textarea></label>
+            </div>
+            <div class="v3-actions"><label><input type="checkbox" name="share"> Send to app moderators if sync is configured</label><button>Save report</button></div>
+          </form>
+        </details>
+        <p id="v3-hazards"></p>
+        <details>
+          <summary>Incident queue and moderation</summary>
+          <p>The local queue is for this browser. Shared reports require moderator access. Priority scores are for review and do not determine emergency response.</p>
+          <form id="v3-admin">
+            <div class="v3-actions">
+              <label>Moderator key<input name="key" type="password" autocomplete="off" required></label>
+              <button>Open shared queue</button><button type="button" data-v3-action="logout">Exit shared queue</button>
+            </div>
+          </form>
+          <div id="v3-queue" class="v3-grid"></div>
+        </details>
+      </section>
+
+      <section class="mobility-card" id="hub-community" aria-labelledby="hub-community-title">
+        <h3 id="hub-community-title">Community board</h3>
+        <p id="v3-community-status"></p>
+        <div class="v3-actions">
+          <label>Filter<select id="v3-kind">
+            <option value="">All activity</option><option value="lost">Lost items</option><option value="found">Found items</option>
+            <option value="buddy">Travel buddies</option><option value="event">Station events</option><option value="feedback">Station feedback</option>
+          </select></label>
+          <label>Search<input id="v3-search" type="search" placeholder="Item, station or skill"></label>
+        </div>
+        <details>
+          <summary>Add an entry or find travel buddies</summary>
+          <form id="v3-community-form">
+            <div class="v3-fields">
+              <label>Type<select name="kind">
+                <option value="lost">Lost item</option><option value="found">Found item</option><option value="buddy">Travel buddy profile</option>
+                <option value="event">Station event</option><option value="feedback">Station feedback</option>
+              </select></label>
+              <label>Station<select name="station" data-v3-station required></select></label>
+              <label>Title or nickname<input name="title" required maxlength="70"></label>
+              <label>Details (no personal information)<textarea name="detail" maxlength="220"></textarea></label>
+              <label data-v3-buddy hidden>Travel window<select name="window"><option value="morning">Morning</option><option value="midday">Midday</option><option value="evening">Evening</option></select></label>
+              <label data-v3-buddy hidden>Skills or interests (comma separated)<input name="tags" maxlength="90"></label>
+              <label data-v3-event hidden>Event date<input type="date" name="date"></label>
+            </div>
+            <div class="v3-actions">
+              <label data-v3-buddy hidden><input type="checkbox" name="consent"> I opt in to buddy matching</label>
+              <label><input type="checkbox" name="share"> Share for review when sync is enabled</label><button>Save entry</button>
+            </div>
+          </form>
+        </details>
+        <div id="v3-matches" class="v3-grid"></div>
+        <div id="v3-activity" class="v3-grid"></div>
+      </section>
+
+      <section class="mobility-card" id="hub-guide" aria-labelledby="hub-guide-title">
+        <h3 id="hub-guide-title">First ride guide</h3>
+        <div id="v3-guide"></div>
+        <a href="#sign-assistant">Open the multilingual sign and voice assistant</a>
+      </section>
+
+      <section class="mobility-card" id="hub-data" aria-labelledby="hub-data-title">
+        <h3 id="hub-data-title">Data connections and simulator</h3>
+        <p id="v3-data-status"></p>
+        <div class="v3-actions">
+          <button type="button" data-v3-action="refresh">Check data connections</button>
+          <label>Simulated corridor<select id="v3-demo-line"><option value="purple">Purple</option><option value="blue">Blue</option><option value="pink">Pink</option></select></label>
+          <button type="button" data-v3-action="peak">Simulate morning peak</button>
+          <button type="button" data-v3-action="delay">Add simulated delay</button>
+          <button type="button" data-v3-action="suspend">Simulate suspension</button>
+          <button type="button" data-v3-action="spike">Simulate station crowding</button>
+          <button type="button" data-v3-action="incident">Simulate an incident</button>
+          <button type="button" data-v3-action="reset">Exit and reset simulation</button>
+        </div>
+        <p>Simulation is isolated to this tab. Shared entries and operator readings are kept separate.</p>
+      </section>
+      <div id="v3-alert" class="v3-alert" role="status" hidden></div>
+    </section>
   </main>
   <footer><strong>VaatSathi</strong><span data-t="track">Civic and Community Tools</span><span data-t="team">Ved Khairnar (Lead) · Yugraj Mangate · Rajesh Kakade · Gaurav Ghanwat</span></footer>
 </body>

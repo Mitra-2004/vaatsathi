@@ -103,3 +103,62 @@ The station board shows the complete PCMC–Swargate, Vanaz–Ramwadi and Maan�
 ## Copyright and usage
 
 Original VaatSathi / MetroSathi code and design are source-available, with all rights reserved. Public use and non-commercial hackathon evaluation are permitted under the [project terms](LICENSE). Unauthorized redistribution and commercial reuse are not permitted except where applicable law or platform terms grant rights. Third-party licenses remain unchanged.
+
+## VaatSathi 3.0 standalone upgrade
+
+Open **Metro Hub 3.0** from the home page. The station board, sample sign, multilingual Gemini camera and voice assistant, GPS station confirmation, Maps links, PMPML stop references and existing commute tools are included in the same app.
+
+| Area | What is available |
+| --- | --- |
+| Route copilot | Deadline, spend, step-free and crowd preferences, first/last-mile inputs, evaluated departures and per-leg reasons. Missed-train recovery uses the next modeled headway. A closed corridor adds surface-transfer options where coordinates and an alternative rail leg are available. |
+| Network and crowd | Interactive map, 15-minute crowd decay, time-band heatmap, rider confidence and source labels. Fresh authorized feeds can provide delays, occupancy, departures, exits and access. Coach values without a feed are shown in simulation only. |
+| Safety | Verified contact links, station-level hazard map, accessibility assistance tips and incident review priority. Incidents are kept out of public views. App submissions do not dispatch authorities. |
+| Community | Searchable lost and found, station feedback, events, and opt-in buddy matching by station, travel window and interests. Filter or hide posts locally. The shared board uses a moderator queue. Buddy results do not share phone numbers, precise location or chat. |
+| Offline and preferences | Service-worker shell after the first online visit, local saved trip, opt-in sharing link without addresses, and a preferred step-free profile. Network services still require connectivity. The first-rider guide and the original assistant support English, Hindi and Marathi. New hub controls are primarily English. |
+| Demo | In-tab morning peak, delay, suspension, crowd and incident scenarios. Reset clears only simulation state. |
+
+Rail times, headways and fares are modeled planning estimates. A cost strategy may be the same itinerary as the fastest strategy because the modeled metro path and fare are shared. Surface reroutes show approximate straight-line distances and Maps directions, with no derived travel time or fare. A rider-based crowd forecast extrapolates recent reports within a short window. Hour-of-day peaks without operator data run only inside the labeled simulation.
+
+### Optional integrations
+
+The original Google and individual crowd/feeder settings still work. Set `VAATSATHI_NETWORK_FEED_URL` and, when required, `VAATSATHI_NETWORK_FEED_TOKEN` to an approved HTTPS adapter. Configure them in the server runtime. The adapter can return:
+
+```json
+{
+  "observedAt": "2026-12-05T08:30:00+05:30",
+  "lines": [{"line":"purple","state":"delayed","delayMinutes":5}],
+  "stations": [{
+    "station":"pcmc",
+    "crowd":65,
+    "stepFree":true,
+    "coaches":[{"label":"Coach 1","crowd":44}],
+    "forecasts":[{"at":"2026-12-05T08:45:00+05:30","crowd":70}],
+    "departures":[{"at":"2026-12-05T08:35:00+05:30","destination":"Swargate","line":"purple"}],
+    "exits":[{"name":"Exit A","landmark":"Main road","state":"open","stepFree":true}]
+  }]
+}
+```
+
+Operator labels assume you supplied an authorized operator adapter. Old or invalid records are dropped. Do not expose credentials to browser configuration. `/api/network` provides a bounded connection-status view without echoing the endpoint or keys.
+
+For shared submissions, provide `VAATSATHI_COMMUNITY_REDIS_URL`, `VAATSATHI_COMMUNITY_REDIS_TOKEN` and a dedicated randomly generated `VAATSATHI_COMMUNITY_MODERATOR_KEY` of at least 24 characters. The Redis REST endpoint must support `EVAL`. Use a dedicated datastore for the site. Shared records are bounded to 250 entries, visibility is filtered by age and status, and inactive storage keys expire in 31 days. Moderator credentials stay in the current tab memory and are never included in a share link. Browser-only mode is exercised without these secrets. A browser-held random owner token permits deletion of the rider’s own shared entry. Shared mode is designed for a supervised pilot and lacks identity verification or comprehensive abuse detection.
+
+### Architecture
+
+```mermaid
+flowchart TD
+  Browser["VaatSathi interface and offline cache"] --> Server["Node server"]
+  Browser --> Engine["Route and crowd engine"]
+  Server --> Google["Gemini and Maps"]
+  Server --> Feeds["Authorized feed adapters"]
+  Server --> Store["Optional shared moderation store"]
+```
+
+### Verify and demonstrate
+
+1. Run `npm test`, then `npm start`.
+2. In Metro Hub, select **Simulate morning peak**, set the simulated corridor to Blue and add two delays. The deadline warning updates immediately. Suspend the corridor to see a surface-transfer alternative where available.
+3. Select a station, trigger crowding and inspect the heatmap and simulated coaches. Add an incident and inspect its priority in the local queue. Reset the simulation to return to source-labeled data.
+4. Run the practice-sign flow in Marathi, Hindi or English. Use a real sign and audio only when the Gemini service is configured and tested.
+5. Save a journey, reload offline after the first online load, and restore the trip. Try local community search and buddy matching. On a connected pilot environment, review a shared post with moderator access.
+6. Deploy the included Dockerfile to Cloud Run using the existing instructions above. Use platform secrets for network and moderation credentials. Verify `/api/status`, `/api/network`, `/api/community` and the browser flows on the actual deployment.

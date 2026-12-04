@@ -210,6 +210,7 @@ function pinStation(id, { focus = false } = {}) {
   currentStation = id;
   byId('station').value = station(id);
   storage.set('current-station',id);
+  document.dispatchEvent(new CustomEvent('vaatsathi:station-confirmed', { detail: id }));
   gpsSuggestion = undefined;
   locationStatus = undefined;
   if (!lineStations().includes(id)) {

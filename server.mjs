@@ -2,6 +2,9 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { lines, stations, stationName } from './public/network.mjs';
 import { mobilityFeeds } from './feeds.mjs';
+import { getNetwork } from './network-feed.mjs';
+import { readCommunity, writeCommunity } from './community.mjs';
+import { clockLabel } from './public/commute-core.mjs';
 
 const key = process.env.GEMINI_API_KEY;
 const routesKey = process.env.GOOGLE_ROUTES_API_KEY;
@@ -15,6 +18,11 @@ const staticFiles = {
   '/mobility.mjs': ['mobility.mjs', 'text/javascript; charset=utf-8'],
   '/station-data.mjs': ['station-data.mjs', 'text/javascript; charset=utf-8'],
   '/network.mjs': ['network.mjs', 'text/javascript; charset=utf-8'],
+  '/metro-hub.css': ['metro-hub.css', 'text/css; charset=utf-8'],
+  '/metro-hub.mjs': ['metro-hub.mjs', 'text/javascript; charset=utf-8'],
+  '/commute-core.mjs': ['commute-core.mjs', 'text/javascript; charset=utf-8'],
+  '/metro-offline.js': ['metro-offline.js', 'text/javascript; charset=utf-8'],
+  '/metro.webmanifest': ['metro.webmanifest', 'application/manifest+json'],
   '/mobility.css': ['mobility.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/strings.js': ['strings.js', 'text/javascript; charset=utf-8'],
@@ -37,12 +45,12 @@ function reply(res, data, status = 200) {
   res.end(JSON.stringify(data));
 }
 
-async function body(req) {
+async function body(req, max = limit) {
   const chunks = [];
   let bytes = 0;
   for await (const chunk of req) {
     bytes += chunk.length;
-    if (bytes > limit) {
+    if (bytes > max) {
       req.resume();
       throw new RequestError(413, 'tooLarge');
     }
@@ -337,12 +345,72 @@ function throttle(req) {
   sessions.set(ip, session);
 }
 
+function validateJsonPost(req) {
+  const origin = req.headers.origin;
+  if (origin && new URL(origin).host !== req.headers.host) throw new RequestError(403, 'invalid');
+  if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw new RequestError(415, 'invalid');
+}
+
+function communityCredentials(req) {
+  return {
+    adminKey: clean(req.headers.authorization?.match(/^Bearer (.+)$/)?.[1], 320),
+    owner: clean(req.headers['x-vaatsathi-owner'], 90)
+  };
+}
+
+async function routeExplanation({ locale, facts, question }) {
+  if (!facts || !stations.has(facts.from) || !stations.has(facts.to) ||
+    !['departure', 'arrival', 'estimate'].every(name => Number.isFinite(facts[name]) && facts[name] >= 0 && facts[name] <= 30000))
+    throw new RequestError(400, 'invalid');
+  const language = Object.hasOwn(languages, locale) ? locale : 'en';
+  const from = stationName(facts.from, language);
+  const to = stationName(facts.to, language);
+  const times = clockLabel(facts.departure) + ' → ' + clockLabel(facts.arrival);
+  const summary = {
+    en: `${from} to ${to}: ${times}, about ₹${facts.estimate}. Confirm service and access with station staff.`,
+    hi: `${from} से ${to}: ${times}, लगभग ₹${facts.estimate}। सेवा और प्रवेश की पुष्टि स्टेशन कर्मचारियों से करें।`,
+    mr: `${from} ते ${to}: ${times}, अंदाजे ₹${facts.estimate}. सेवा आणि प्रवेशाची खात्री स्थानक कर्मचाऱ्यांकडून करा.`
+  };
+  const fallback = { source: 'Rule-based · Estimate', text: summary[language] };
+  if (!key) return fallback;
+  try {
+    const plannedFacts = { from, to, times, fareEstimate: facts.estimate, simulated: facts.simulated === true,
+      missedTrain: facts.nextTrain === true, stepFree: facts.access === true };
+    const details = await structured([{ text: JSON.stringify({ itinerary: plannedFacts, riderQuestion: clean(question, 180) }) }],
+      `Answer the rider question using the computed itinerary facts only, or summarize when there is no question, in ${languages[language]} in two short sentences. These are estimates, never verify service, fares, or accessibility, and never invent stations, exits, data sources or conditions. If simulated, explicitly say so.`, ['answer']);
+    return details.answer ? { source: 'Gemini · Estimate', text: details.answer } : fallback;
+  } catch { return fallback; }
+}
+
 let inFlight = 0;
 const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   const { pathname: path, searchParams } = new URL(req.url, 'http://localhost');
   try {
+    if (req.method === 'GET' && path === '/api/network') return reply(res, await getNetwork());
+    if (path === '/api/community') {
+      if (req.method === 'GET') {
+        const credentials = communityCredentials(req);
+        if (credentials.adminKey) throttle(req);
+        const result = await readCommunity(credentials);
+        return reply(res, result, result.status || 200);
+      }
+      if (req.method === 'POST') {
+        validateJsonPost(req);
+        throttle(req);
+        const result = await writeCommunity(await body(req, 4096), communityCredentials(req));
+        return reply(res, result, result.status || 200);
+      }
+    }
+    if (req.method === 'POST' && path === '/api/route-explanation') {
+      validateJsonPost(req);
+      if (inFlight >= 10) throw new RequestError(429, 'busy');
+      throttle(req);
+      inFlight++;
+      try { return reply(res, await routeExplanation(await body(req, 4096))); }
+      finally { inFlight--; }
+    }
     if (req.method === 'GET' && path === '/api/status') return reply(res, { live: Boolean(key) });
     if (req.method === 'GET' && path === '/api/mobility') {
       const station = searchParams.get('station');
@@ -350,9 +418,7 @@ const server = createServer(async (req, res) => {
       return reply(res, await mobilityFeeds(station));
     }
     if (req.method === 'POST' && ['/api/assist', '/api/speech', '/api/journey'].includes(path)) {
-      const origin = req.headers.origin;
-      if (origin && new URL(origin).host !== req.headers.host) throw new RequestError(403, 'invalid');
-      if (!req.headers['content-type']?.startsWith('application/json')) throw new RequestError(415, 'invalid');
+      validateJsonPost(req);
       if (!key && path !== '/api/journey') throw new RequestError(503, 'demoOnly');
       if (inFlight >= 10) throw new RequestError(429, 'busy');
       throttle(req);
