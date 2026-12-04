@@ -1,6 +1,6 @@
 import { isBoardable, lines, lineName, mapsDirections, mapsSearch, stationName, stations } from './network.mjs';
 import { stationBusStops, stationCoordinates } from './station-data.mjs';
-import { clockLabel, clockMinute, crowdAt, crowdLabel, incidentRank, matchRiders, p25, planCommute } from './commute-core.mjs';
+import { clockLabel, clockMinute, crowdAt, crowdLabel, incidentRank, matchBuilders, matchRiders, p25, planCommute } from './commute-core.mjs';
 
 const element = id => document.getElementById('v3-' + id);
 const root = document.getElementById('metro-hub');
@@ -393,6 +393,13 @@ function renderCommunity() {
     result.append(node('p', 'Same station and travel window. ' + (record.skills.length ? 'Shared interests: ' + record.skills.join(', ') : 'No shared skills listed.')));
     return result;
   }));
+  const builders = profile?.consent === true ? matchBuilders(profile, rows.filter(row => row.status === 'visible' || row.status === 'local' || demo.enabled)) : [];
+  element('builders').replaceChildren(...builders.slice(0, 6).map(record => {
+    const result = recordCard(record, 'Skill match · ' + record.rank + '%');
+    result.append(node('p', 'Shared interests: ' + record.skills.join(', ') + '. Different stations or travel windows are possible.'));
+    return result;
+  }));
+  if (!builders.length) element('builders').append(node('p', 'Opt in with a buddy profile and shared interests to discover collaborators.'));
   const incidents = demo.enabled ? rows : admin.key ? admin.records : rows;
   const moderation = incidents.filter(record => record.status !== 'resolved' && record.status !== 'hidden' &&
     (admin.key && !demo.enabled ? (record.kind === 'incident' || record.status === 'pending') :

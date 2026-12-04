@@ -156,3 +156,16 @@ export function matchRiders(profile, profiles) {
 export function validStation(id) {
   return typeof id === 'string' && stations.has(id);
 }
+
+// Opt-in skill discovery is separate from commute matching; no contact information is exposed.
+export function matchBuilders(profile, profiles) {
+  const wanted = new Set(tags(profile.tags));
+  if (!wanted.size) return [];
+  return profiles.filter(item => item.id !== profile.id && item.kind === 'buddy' && item.consent === true)
+    .map(item => {
+      const offered = new Set(tags(item.tags));
+      const skills = [...wanted].filter(tag => offered.has(tag));
+      const rank = Math.round(100 * skills.length / new Set([...wanted, ...offered]).size);
+      return { ...item, skills, rank };
+    }).filter(item => item.skills.length).sort((a,b) => b.rank-a.rank || a.title.localeCompare(b.title));
+}

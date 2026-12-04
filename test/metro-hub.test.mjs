@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { test } from 'node:test';
-import { clockLabel, clockMinute, crowdAt, incidentRank, matchRiders, planCommute } from '../public/commute-core.mjs';
+import { clockLabel, clockMinute, crowdAt, incidentRank, matchBuilders, matchRiders, planCommute } from '../public/commute-core.mjs';
 import { normalizeNetwork } from '../network-feed.mjs';
 import { sanitizeRecord } from '../community.mjs';
 
@@ -95,4 +95,13 @@ test('HTTP fallback serves the 3.0 hub, functional route explanation and empty s
     body: JSON.stringify({ locale: 'mr', facts: { from: 'pcmc', to: 'ramwadi', departure: 480, arrival: 540, estimate: 35 } }) });
   assert.equal(result.status, 200);
   assert.match((await result.json()).text, /अंदाजे ₹35/);
+});
+
+test('builder discovery matches shared skills across stations and respects opt-in', () => {
+  const profile = { id:'a', tags:'Python, SQL, python' };
+  const peer = { id:'b', kind:'buddy', consent:true, title:'Peer', station:'ramwadi', tags:'sql, Python, chess' };
+  const matches = matchBuilders(profile, [peer, {...peer,id:'c',consent:false}, {...peer,id:'d',tags:'music'}, {...peer,id:'a'}]);
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].rank, 67);
+  assert.deepEqual(matches[0].skills, ['python','sql']);
 });
