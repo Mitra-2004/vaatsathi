@@ -28,7 +28,27 @@ body.module-shell { --sidebar-width: 252px; }
 
 .module-shell .commute-grid.module-single { grid-template-columns:minmax(0,1fr); }
 .module-shell .v3 { margin-top:1.5rem; }
-#module-toggle { display:inline-flex; align-items:center; min-height:44px; flex:none; }
+.module-shell .head-inner {
+  max-width: none;
+  padding-inline: clamp(8px, 2vw, 28px);
+  justify-content: flex-start;
+}
+.module-shell .lang { margin-inline-start: auto; }
+#module-toggle:not([hidden]) {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.module-menu-icon {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 -5px currentColor, 0 5px currentColor;
+}
 #module-sidebar {
   transform: translateX(-105%);
   visibility: hidden;
@@ -53,7 +73,17 @@ body.module-shell { --sidebar-width: 252px; }
   #module-sidebar { transition: none; }
 }
 @media(max-width:900px) { #module-sidebar { width:min(300px,88vw); } }
-@media(max-width:480px) { .module-shell .head-inner { flex-wrap:wrap; } }
+@media (max-width: 480px) {
+  .module-shell .head-inner { gap: 6px; }
+}
+@media (max-width: 355px) {
+  .module-shell .brand img { width: 28px; height: 28px; }
+  .module-shell .brand { font-size: 17px; }
+  .module-shell .lang button { padding-inline: 5px; }
+}
+@media (max-width: 319px) {
+  .module-shell .head-inner { flex-wrap: wrap; }
+}
 </style>
 </head>
 <body data-line="pink">
@@ -83,7 +113,9 @@ body.module-shell { --sidebar-width: 252px; }
   <a class="skip" href="#assistant" data-t="skip">Skip to assistant</a>
   <header class="site-head">
     <div class="head-inner">
-<button type="button" class="quiet" id="module-toggle" aria-controls="module-sidebar" aria-expanded="false" hidden>☰ Menu</button>
+      <button type="button" class="quiet" id="module-toggle" aria-label="Feature menu" aria-controls="module-sidebar" aria-expanded="false" hidden>
+        <span class="module-menu-icon" aria-hidden="true"></span>
+      </button>
       <a class="brand" href="/" aria-label="VaatSathi">
         <img width="40" height="40" src="/icon.svg" alt="">
         <span>VaatSathi <small lang="mr">वाटसाथी</small></span>
@@ -501,7 +533,6 @@ function setMenu(open) {
   sidebar.classList.toggle('module-open', open);
   sidebar.inert = !open;
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.textContent = open ? '✕ Close' : '☰ Menu';
 }
 
 function closeMenu() {
