@@ -1,7 +1,7 @@
-const cacheName = 'vaatsathi-shell-v3.0.0';
+const cacheName = 'vaatsathi-shell-v3.0.1';
 const shell = [
   '/', '/app.js', '/strings.js', '/style.css', '/mobility.css', '/mobility.mjs', '/network.mjs',
-  '/station-data.mjs', '/icon.svg', '/practice-sign.png', '/metro-hub.css', '/metro-hub.mjs',
+  '/station-data.mjs', '/favicon.png', '/practice-sign.png', '/metro-hub.css', '/metro-hub.mjs',
   '/commute-core.mjs', '/metro.webmanifest'
 ];
 
