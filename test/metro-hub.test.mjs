@@ -87,7 +87,7 @@ test('HTTP fallback serves the 3.0 hub, functional route explanation and empty s
   const [data] = await once(child.stdout, 'data');
   const base = 'http://127.0.0.1:' + data.toString().match(/port (\d+)/)[1];
   const get = path => fetch(base + path);
-  assert.match(await (await get('/')).text(), /VaatSathi 3.0/);
+  assert.match(await (await get('/')).text(), /<title>VaatSarthi 3\.0/);
   assert.equal((await get('/metro-offline.js')).status, 200);
   assert.deepEqual(await (await get('/api/network')).json(), { configured: false, status: 'unconfigured' });
   assert.deepEqual(await (await get('/api/community')).json(), { mode: 'local', records: [] });

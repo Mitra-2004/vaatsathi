@@ -130,8 +130,18 @@ html[data-theme=light] .leg-tag[data-leg=pink]{--leg:#a01859}
 html[data-theme=light] .v3-warning{color:#8a4200!important}
 html[data-theme=light] .metro-loader{background:var(--paper)}
 html[data-theme=light] .loader-board,html[data-theme=light] .loader-label{color:var(--ink)}
-html[data-theme=light] #module-sidebar{background:var(--paper)}
-@media(max-width:480px){#theme-toggle{width:36px;height:44px;font-size:18px}.module-shell .head-inner{flex-wrap:wrap}.module-shell .lang{margin-inline-start:auto}}
+.brand .brand-icon {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+@media (max-width: 500px) {
+  .brand .brand-icon { width: 30px; height: 30px; }
+}
+@media (max-width: 480px) {
+  #theme-toggle { width: 36px; font-size: 18px; }
+  .module-shell .head-inner { flex-wrap: wrap; }
+}
 </style>
 </head>
 <body data-line="pink">
@@ -165,6 +175,7 @@ html[data-theme=light] #module-sidebar{background:var(--paper)}
         <span class="module-menu-icon" aria-hidden="true"></span>
       </button>
       <a class="brand" href="/" aria-label="VaatSarthi">
+        <img class="brand-icon" width="40" height="40" src="/favicon.png?v=4" alt="">
         <span>VaatSarthi <small lang="mr">वाटसाथी</small></span>
       </a>
       <button type="button" id="theme-toggle" aria-label="Switch to light mode">☀</button>
