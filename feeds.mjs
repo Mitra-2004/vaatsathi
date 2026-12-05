@@ -1,3 +1,5 @@
+import { stations } from './public/network.mjs';
+
 // Each configured endpoint is an approved operator or aggregator feed. URLs
 // and optional bearer credentials are read only from the server environment.
 const occupancyLevels = new Set(['low', 'medium', 'high']);
@@ -110,4 +112,16 @@ export async function mobilityFeeds(station) {
   const [crowd, feeder] = await Promise.all([crowdFeed?.() ?? [], feederFeed?.() ?? []]);
   const now = Date.now();
   return { station, configured: Boolean(crowdFeed || feederFeed), crowd: readCrowd(crowd, station, now), feeder: readFeeder(feeder, station, now) };
+}
+
+export async function crowdSnapshot() {
+  if (!crowdFeed) return null;
+  const records = await crowdFeed();
+  const now = Date.now();
+  const readings = {};
+  for (const station of stations.keys()) {
+    const reading = readCrowd(records, station, now);
+    if (reading) readings[station] = reading;
+  }
+  return readings;
 }

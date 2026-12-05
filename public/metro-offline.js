@@ -1,4 +1,4 @@
-const cacheName = 'vaatsathi-shell-v3.0.8';
+const cacheName = 'vaatsathi-shell-v3.0.9';
 const shell = [
   '/', '/app.js', '/strings.js', '/style.css', '/mobility.css', '/mobility.mjs', '/network.mjs',
   '/station-data.mjs', '/favicon.ico', '/favicon.png', '/icon.svg', '/apple-touch-icon.png',

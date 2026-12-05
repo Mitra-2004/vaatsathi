@@ -80,7 +80,7 @@ test('moderation rejects obvious personal data and requires consent for buddy ma
 
 test('HTTP fallback serves the 3.0 hub, functional route explanation and empty shared data', async t => {
   const child = spawn(process.execPath, ['server.mjs'], {
-    env: { ...process.env, PORT: '0', GEMINI_API_KEY: '', VAATSATHI_NETWORK_FEED_URL: '',
+    env: { ...process.env, PORT: '0', GEMINI_API_KEY: '', VAATSATHI_NETWORK_FEED_URL: '', VAATSATHI_CROWD_FEED_URL: '',
       VAATSATHI_COMMUNITY_REDIS_URL: '' }, stdio: ['ignore', 'pipe', 'pipe']
   });
   t.after(() => child.kill());

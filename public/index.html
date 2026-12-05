@@ -458,6 +458,7 @@ html:not([data-theme=light]) .brand-wordmark--light {
             <li class="heat-packed">Packed</li>
             <li class="heat-unknown">Unknown</li>
           </ul>
+          <p id="v3-heat-status" role="status"></p>
           <div id="v3-heatmap" class="v3-heatmap"></div>
           <a href="#hub-data">Open the crowd simulator</a>
         </section>
@@ -467,12 +468,13 @@ html:not([data-theme=light]) .brand-wordmark--light {
           <div>
             <label>Station details<select id="v3-station" data-v3-station></select></label>
             <article id="v3-station-info"></article>
-            <p>Anonymous crowd report</p>
+            <p>Report the crowd you see</p>
+            <p id="v3-report-hint"></p>
             <div class="v3-actions">
               <button type="button" data-crowd="light">Light</button><button type="button" data-crowd="moderate">Moderate</button>
               <button type="button" data-crowd="packed">Packed</button>
             </div>
-            <label><input id="v3-share-report" type="checkbox"> Share this report when community sync is enabled</label>
+            <label><input id="v3-share-report" type="checkbox"> Share this report on the heatmap</label>
           </div>
         </div>
       </section>

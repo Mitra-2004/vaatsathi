@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { lines, stations, stationName } from './public/network.mjs';
-import { mobilityFeeds } from './feeds.mjs';
+import { crowdSnapshot, mobilityFeeds } from './feeds.mjs';
 import { getNetwork } from './network-feed.mjs';
 import { readCommunity, writeCommunity } from './community.mjs';
 import { clockLabel } from './public/commute-core.mjs';
@@ -395,7 +395,10 @@ const server = createServer(async (req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   const { pathname: path, searchParams } = new URL(req.url, 'http://localhost');
   try {
-    if (req.method === 'GET' && path === '/api/network') return reply(res, await getNetwork());
+    if (req.method === 'GET' && path === '/api/network') {
+      const [network, crowdStations] = await Promise.all([getNetwork(), crowdSnapshot()]);
+      return reply(res, crowdStations ? { ...network, crowdStations } : network);
+    }
     if (path === '/api/community') {
       if (req.method === 'GET') {
         const credentials = communityCredentials(req);

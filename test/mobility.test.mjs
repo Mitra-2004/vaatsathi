@@ -1,3 +1,4 @@
+import { crowdAt } from '../public/commute-core.mjs';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
@@ -61,7 +62,7 @@ test('feed freshness, invalid positions, and distinct days for crowd forecast', 
 
 async function withServer(t, extras, run) {
   const child = spawn(process.execPath,['--import','./test/google-fixtures.mjs','server.mjs'],{
-    env:{...process.env,PORT:'0',GEMINI_API_KEY:'',GOOGLE_ROUTES_API_KEY:'',VAATSATHI_CROWD_FEED_URL:'',VAATSATHI_FEEDER_FEED_URL:'',...extras},
+    env:{...process.env,PORT:'0',GEMINI_API_KEY:'',GOOGLE_ROUTES_API_KEY:'',VAATSATHI_CROWD_FEED_URL:'',VAATSATHI_FEEDER_FEED_URL:'',VAATSATHI_CROWD_BLOB_ENABLED:'',...extras},
     stdio:['ignore','pipe','inherit']
   });
   const stopped = once(child,'exit');
@@ -70,8 +71,8 @@ async function withServer(t, extras, run) {
   const port = String(output).match(/port (\d+)/)?.[1];
   assert.ok(port);
   const base = `http://127.0.0.1:${port}`;
-  const get = path => fetch(base+path);
-  const post = (path,data) => fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const get = (path, headers) => fetch(base+path, { headers });
+  const post = (path,data,headers) => fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)});
   await run(get,post);
 }
 
@@ -100,6 +101,12 @@ test('Gemini, Maps and operator-feed integrations with fixture responses', async
     assert.deepEqual(await (await get('/api/status')).json(),{live:true});
     const forecast = await (await get('/api/mobility?station=district-court')).json();
     assert.equal(forecast.crowd.level,'medium');
+    const { crowdStations } = await (await get('/api/network')).json();
+    assert.deepEqual(crowdStations, { 'district-court': forecast.crowd });
+    const now = Date.now();
+    assert.equal(crowdAt('district-court', 510, { crowdStations, now }).score, 55);
+    assert.equal(crowdAt('district-court', 525, { crowdStations, now, lead: 15 }).score, null);
+    assert.equal(crowdAt('district-court', 525, { crowdStations, now: now + 11 * 60000 }).score, null);
     assert.equal(forecast.feeder.length,1);
     assert.equal((await (await get('/api/mobility?station=wakad')).json()).crowd,null);
     const trip = await (await post('/api/journey',{from:'pcmc',to:'ramwadi'})).json();
@@ -113,5 +120,28 @@ test('Gemini, Maps and operator-feed integrations with fixture responses', async
     const speech = await post('/api/speech',{text:'पुढे जा.'});
     assert.equal(speech.headers.get('content-type'),'audio/wav');
     assert.equal(Buffer.from(await speech.arrayBuffer()).subarray(0,4).toString(),'RIFF');
+  });
+});
+
+
+test('crowd reports reach other riders without exposing their reporter identifiers', async t => {
+  await withServer(t, {
+    VAATSATHI_CROWD_BLOB_ENABLED: '1', BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_teststore_fixture',
+    VERCEL_BLOB_API_URL: 'https://blob-fixtures.example'
+  }, async (get, post) => {
+    const station = 'district-court';
+    const report = { id: 'test-crowd-report-1', kind: 'crowd', station, level: 'packed' };
+    const firstRider = { 'X-VaatSathi-Owner': 'test-crowd-browser-1' };
+    const secondRider = { 'X-VaatSathi-Owner': 'test-crowd-browser-2' };
+    assert.deepEqual(await (await get('/api/community')).json(), { mode: 'crowd', records: [] });
+    assert.equal((await post('/api/community', report, firstRider)).status, 200);
+    assert.equal((await post('/api/community', report, firstRider)).status, 200);
+    assert.equal((await post('/api/community', { ...report, id: 'test-crowd-report-2' }, firstRider)).status, 429);
+    assert.equal((await post('/api/community', { ...report, id: 'test-crowd-report-3', level: 'light' }, secondRider)).status, 200);
+    const { records } = await (await get('/api/community', firstRider)).json();
+    assert.equal(records.length, 2);
+    assert.deepEqual(records.map(row => row.mine), [false, true]);
+    assert.ok(records.every(row => !Object.hasOwn(row, 'reporter') && !Object.hasOwn(row, 'owner')));
+    assert.equal(crowdAt(station, 510, { reports: records }).source, 'Rider reports');
   });
 });

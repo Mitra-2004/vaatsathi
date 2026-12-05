@@ -20,17 +20,32 @@ export function clockLabel(minutes) {
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const crowdWeights = { light: 20, moderate: 55, packed: 90 };
+const feedWeights = { low: 20, medium: 55, high: 90 };
 export const crowdLabel = score => score == null ? 'Unknown' : score < 40 ? 'Light' : score < 70 ? 'Moderate' : 'Packed';
 
-export function crowdAt(station, minute, { reports = [], network, demo = false, bumps = {}, now = Date.now(), lead = 0 } = {}) {
+export function crowdAt(station, minute, { reports = [], network, crowdStations, demo = false, bumps = {}, now = Date.now(), lead = 0 } = {}) {
   const upstream = network?.stations?.[station];
   const samples = reports.filter(report => report.station === station && Object.hasOwn(crowdWeights, report.level) &&
     now >= report.at && now - report.at <= 45 * 60000);
   const relevant = samples.filter(report => now - report.at + lead * 60000 <= 45 * 60000);
   if (!demo && upstream && now - upstream.at <= 10 * 60000 && now >= upstream.at) {
     if (lead === 0 && upstream.crowd != null) return { score: upstream.crowd, source: 'Operator feed', at: upstream.at, count: 1 };
-    const forecast = upstream.forecasts?.find(item => Math.abs(item.at - (now + lead * 60000)) <= 8 * 60000);
+    const forecast = upstream.forecasts?.find(item => item.at > now && Math.abs(item.at - (now + lead * 60000)) <= 8 * 60000);
     if (lead > 0 && forecast) return { score: forecast.crowd, source: 'Operator forecast', at: upstream.at, count: 1 };
+  }
+  const crowdFeed = crowdStations?.[station];
+  const at = Date.parse(crowdFeed?.observedAt);
+  if (!demo && at <= now && now - at <= 10 * 60000) {
+    if (lead === 0 && Object.hasOwn(feedWeights, crowdFeed.level)) {
+      return { score: feedWeights[crowdFeed.level], source: crowdFeed.source, at, count: 1 };
+    }
+    const forecast = crowdFeed.forecast;
+    const target = Date.parse(forecast?.at);
+    if (lead > 0 && target > now && Math.abs(target - (now + lead * 60000)) <= 8 * 60000 &&
+        Object.hasOwn(feedWeights, forecast?.level)) {
+      return { score: feedWeights[forecast.level], source: forecast.sampleDays ? 'Historical estimate' : 'Crowd feed forecast',
+        at, count: forecast.sampleDays ?? 1 };
+    }
   }
   if (!demo && !relevant.length) return { score: null, source: 'Unavailable', at: null, count: 0 };
   const weights = relevant.map(report => 2 ** (-(now - report.at + lead * 60000) / (15 * 60000)));
@@ -42,7 +57,8 @@ export function crowdAt(station, minute, { reports = [], network, demo = false, 
   const synthetic = clamp(22 + peak * 54 + variation + (bumps[station] || 0), 0, 100);
   return {
     score: Math.round(demo ? (synthetic * 2 + observed) / (2 + weight) : observed / weight),
-    source: demo ? 'Simulated' : lead ? 'Rider-based estimate' : 'Rider reports',
+    source: demo ? 'Simulated' : lead ? 'Rider-based estimate'
+      : relevant.every(report => report.status === 'local') ? 'On this device' : 'Rider reports',
     at: relevant.length ? Math.max(...relevant.map(report => report.at)) : null,
     count: relevant.length,
     confidence: demo ? null : Math.round(Math.min(.65, weight * .20) * 100)

@@ -17,9 +17,10 @@ Station reference: [PMRDA Line 3](https://www.pmrda.gov.in/en/pune-metro-line-3/
 
 ## Run locally
 
-Requires Node.js 22 or newer. The server uses built-in Node.js modules.
+Requires Node.js 22 or newer.
 
 ```bash
+npm ci
 npm start
 ```
 
@@ -139,7 +140,15 @@ The original Google and individual crowd/feeder settings still work. Set `VAATSA
 }
 ```
 
+The station heatmap checks for updates every 30 seconds while the tab is visible. It uses fresh network observations first, the configured crowd adapter next, and recent rider reports where neither feed covers the station. Future time bands show forecasts or estimates, and stations without readings show Unknown.
+
 Operator labels assume you supplied an authorized operator adapter. Old or invalid records are dropped. Do not expose credentials to browser configuration. `/api/network` provides a bounded connection-status view without echoing the endpoint or keys.
+
+For shared crowd reports on Vercel, connect a dedicated private Vercel Blob store and set
+`VAATSATHI_CROWD_BLOB_ENABLED=1` in the production environment. Vercel supplies `BLOB_READ_WRITE_TOKEN`.
+Riders opt in to sharing each report. The heatmap uses reports for up to 45 minutes, and the store
+keeps one active observation per browser and station, with two minutes between updates.
+Other community posts require the separately configured moderated store.
 
 For shared submissions, provide `VAATSATHI_COMMUNITY_REDIS_URL`, `VAATSATHI_COMMUNITY_REDIS_TOKEN` and a dedicated randomly generated `VAATSATHI_COMMUNITY_MODERATOR_KEY` of at least 24 characters. The Redis REST endpoint must support `EVAL`. Use a dedicated datastore for the site. Shared records are bounded to 250 entries, visibility is filtered by age and status, and inactive storage keys expire in 31 days. Moderator credentials stay in the current tab memory and are never included in a share link. Browser-only mode is exercised without these secrets. A browser-held random owner token permits deletion of the rider’s own shared entry. Shared mode is designed for a supervised pilot and lacks identity verification or comprehensive abuse detection.
 

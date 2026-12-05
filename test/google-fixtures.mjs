@@ -1,4 +1,24 @@
 const nativeFetch = globalThis.fetch;
+if (process.env.VAATSATHI_CROWD_BLOB_ENABLED === '1') {
+  const { MockAgent, setGlobalDispatcher } = await import('undici');
+  const agent = new MockAgent();
+  setGlobalDispatcher(agent);
+  agent.disableNetConnect();
+  let crowdBlob;
+  let version = 0;
+  const store = 'https://teststore.private.blob.vercel-storage.com';
+  agent.get(store).intercept({ path: '/station-crowd-reports.json?cache=0' }).reply(() => crowdBlob
+    ? { statusCode: 200, data: crowdBlob, responseOptions: { headers: { etag: String(version) } } }
+    : { statusCode: 404 }).persist();
+  agent.get('https://blob-fixtures.example').intercept({ path: /.*/, method: 'PUT' }).reply(({ headers, body }) => {
+    if (crowdBlob && new Headers(headers).get('x-if-match') !== String(version)) {
+      return { statusCode: 412, data: { error: { code: 'precondition_failed' } } };
+    }
+    crowdBlob = String(body);
+    version++;
+    return { statusCode: 200, data: { url: store + '/station-crowd-reports.json' } };
+  }).persist();
+}
 globalThis.fetch = async (input, options) => {
   const url = new URL(input);
   if (url.hostname === 'fixtures.example') {

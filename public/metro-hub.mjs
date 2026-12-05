@@ -83,6 +83,7 @@ function timeText(at) {
   return at == null ? 'Time unavailable' : p25.format(new Date(at)) + ' IST';
 }
 
+const crowdSharingAvailable = () => shared.mode === 'shared' || shared.mode === 'crowd';
 const sharedHeaders = key => ({ 'X-VaatSathi-Owner': owner, ...(key ? { Authorization: 'Bearer ' + key } : {}) });
 
 async function request(url, opts = {}) {
@@ -120,7 +121,8 @@ function actualNetwork() {
 
 function crowdOptions() {
   return { now: now(), demo: demo.enabled, bumps: demo.bumps, network: actualNetwork(),
-    reports: civicRows().filter(record => record.kind === 'crowd') };
+    crowdStations: network.crowdStations, reports: civicRows().filter(record => record.kind === 'crowd' &&
+      (record.status === 'local' || record.status === 'visible')) };
 }
 
 function readCrowd(station, lead = 0) {
@@ -229,14 +231,25 @@ function renderNetwork() {
   const lead = Number(element('band').value);
   const line = element('heat-line').value;
   const heatmap = element('heatmap');
+  const readings = lines[line].stations.map(([stationId]) => [stationId, readCrowd(stationId, lead)]);
+  const available = readings.filter(([, result]) => result.score != null).length;
+  const status = demo.enabled ? 'Simulation is active.'
+    : available ? available + ' of ' + readings.length + (lead ? ' stations with a forecast or estimate.' : ' stations with recent readings.')
+      : lead ? 'No forecast or recent rider estimate for this time.' : 'No recent crowd readings for this line.';
+  if (element('heat-status').textContent !== status) element('heat-status').textContent = status;
+  const reportHint = demo.enabled ? 'Reports stay in the simulation.'
+    : crowdSharingAvailable() ? 'Share your station and crowd level anonymously, or save it on this device.'
+      : 'Reports are saved on this device. Shared reporting is unavailable.';
+  if (element('report-hint').textContent !== reportHint) element('report-hint').textContent = reportHint;
+  element('share-report').disabled = demo.enabled || !crowdSharingAvailable();
   const focusedStation = heatmap.contains(document.activeElement) ? document.activeElement.dataset.station : null;
-  heatmap.replaceChildren(...lines[line].stations.map(([stationId]) => {
-    const result = readCrowd(stationId, lead);
+  heatmap.replaceChildren(...readings.map(([stationId, result]) => {
     const cell = button('', () => setStation(stationId));
     cell.className = 'heat-' + crowdTint(result.score);
     cell.dataset.station = stationId;
     cell.setAttribute('aria-pressed', String(stationId === station));
-    cell.append(node('strong', name(stationId)), node('span', crowdLabel(result.score)), node('small', result.source));
+    cell.append(node('strong', name(stationId)), node('span', crowdLabel(result.score)), node('small', result.source === 'Rider reports' ? 'Rider reports · unverified' : result.source));
+    if (result.at != null) cell.append(node('small', 'Observed ' + timeText(result.at)));
     return cell;
   }));
   if (focusedStation) [...heatmap.children].find(cell => cell.dataset.station === focusedStation)?.focus({ preventScroll: true });
@@ -421,7 +434,8 @@ function renderCommunity() {
   }));
   if (!queue.children.length) queue.append(node('p', 'No open reports in this queue.'));
   element('data-status').textContent = 'Network feed: ' + network.status + ' · Community: ' +
-    (shared.mode === 'shared' ? 'shared moderation enabled' : 'browser only') +
+    (shared.mode === 'shared' ? 'shared moderation enabled'
+      : shared.mode === 'crowd' ? 'shared crowd reports enabled' : 'browser only') +
     ' · A feed requires a server-side connection configured by the site operator.';
 }
 
@@ -460,14 +474,15 @@ async function addRecord(data, share = false) {
     notice('Moderator sync is unavailable. You can hide the entry on this device.');
     return;
   }
-  if (share && shared.mode === 'shared') {
+  if (share && (data.kind === 'crowd' ? crowdSharingAvailable() : shared.mode === 'shared')) {
     try {
       await request('/api/community', { method: 'POST', headers: { ...sharedHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(record) });
       record.synced = true;
       await refresh();
     } catch (error) {
-      notice(error.message === 'invalid' ? 'Shared entry rejected. Remove contact details and check the required fields.' :
-        'Shared submission failed. Your entry can remain on this device.');
+      notice(error.message === 'crowdCooldown' ? 'Wait two minutes before reporting again at this station.'
+        : error.message === 'invalid' ? 'Shared entry rejected. Check the required fields.'
+          : 'Shared submission failed. Try again or save the report on this device.');
       return;
     }
   } else if (data.kind !== 'report') {
@@ -704,6 +719,7 @@ if (savedTrip) element('saved').append(button('Restore saved itinerary', () => r
 restoreTrip(new URLSearchParams(location.search));
 render();
 refresh();
-setInterval(() => { if (!document.hidden) refresh(); }, 45000);
+setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 new MutationObserver(() => { selectOptions(); renderGuide(); render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 if (navigator.serviceWorker) navigator.serviceWorker.register('/metro-offline.js').catch(() => {});

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { stations } from './public/network.mjs';
+import { crowdReportsEnabled, readCrowdReports, writeCrowdReport } from './crowd-reports.mjs';
 
 export const recordKinds = ['crowd', 'incident', 'hazard', 'lost', 'found', 'buddy', 'event', 'feedback', 'report'];
 const idPattern = /^[\w-]{16,90}$/;
@@ -109,7 +110,9 @@ return 1
 
 export async function readCommunity({ adminKey = '', owner = '' } = {}) {
   const config = configuration();
-  if (!config) return { mode: 'local', records: [] };
+  if (!config) {
+    return !adminKey && crowdReportsEnabled() ? readCrowdReports(owner) : { mode: 'local', records: [] };
+  }
   const moderator = adminKey && match(config.admin, adminKey);
   if (adminKey && !moderator) return { error: 'forbidden', status: 403 };
   const now = Date.now();
@@ -123,7 +126,14 @@ export async function readCommunity({ adminKey = '', owner = '' } = {}) {
 
 export async function writeCommunity(input, { adminKey = '', owner = '' } = {}) {
   const config = configuration();
-  if (!config) return { error: 'localOnly', status: 503 };
+  if (!config) {
+    if (!crowdReportsEnabled() || input?.kind !== 'crowd' || input.action) {
+      return { error: 'localOnly', status: 503 };
+    }
+    const record = sanitizeRecord(input);
+    if (!record || !idPattern.test(owner)) return { error: 'invalid', status: 400 };
+    return writeCrowdReport(record, owner);
+  }
   const moderator = adminKey && match(config.admin, adminKey);
   if (input.action === 'delete' || ['visible', 'resolved', 'hidden'].includes(input.action)) {
     if (!idPattern.test(input.id ?? '') || (!moderator && !(input.action === 'delete' && idPattern.test(owner))))
