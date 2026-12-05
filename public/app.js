@@ -541,3 +541,161 @@ fetch('/api/status', { signal: AbortSignal.timeout(5000) })
   .then(config => { live = config.live; })
   .catch(() => { live = false; })
   .finally(() => { byId('demo-note').hidden = live !== false; });
+
+function initMetroMotion() {
+  const canvas = byId('metro-motion');
+  const toggle = byId('metro-motion-toggle');
+  const context = canvas.getContext('2d');
+  if (!context) return;
+
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  const tracks = [
+    { tilt: -0.34, radius: 1.00, color: [173, 117, 255], speed: 0.58 },
+    { tilt: 0.35, radius: 0.87, color: [50, 201, 255], speed: -0.71 },
+    { tilt: -0.75, radius: 0.72, color: [255, 71, 152], speed: 0.95 }
+  ];
+  let width = 0;
+  let height = 0;
+  let frame = 0;
+  let elapsed = 0;
+  let previous = 0;
+  let visible = false;
+  let paused = false;
+  const turn = Math.PI * 2;
+
+  function draw() {
+    if (!width || !height) return;
+    const light = document.documentElement.dataset.theme === 'light';
+    const compact = width < 650;
+    const centerX = width * (compact ? 0.51 : 0.75);
+    const centerY = height * (compact ? 0.77 : 0.52);
+    const radius = Math.min(width * (compact ? 0.56 : 0.32), height * 0.65);
+    const ink = (color, opacity) => 'rgba(' + color.join(',') + ',' + opacity + ')';
+    context.clearRect(0, 0, width, height);
+    context.save();
+    context.translate(centerX, centerY);
+
+    const halo = context.createRadialGradient(0, 0, 0, 0, 0, radius);
+    halo.addColorStop(0, ink(light ? [114, 78, 191] : [175, 64, 219], light ? 0.17 : 0.37));
+    halo.addColorStop(1, 'transparent');
+    context.fillStyle = halo;
+    context.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+    // Draw a receding rail bed underneath the three orbital lines.
+    context.strokeStyle = light ? '#7153a927' : '#a89add32';
+    context.lineWidth = 1;
+    context.beginPath();
+    for (let column = -6; column <= 6; column++) {
+      context.moveTo(column * radius * 0.07, radius * 0.16);
+      context.lineTo(column * radius * 0.22, radius * 0.94);
+    }
+    for (let row = 0; row < 7; row++) {
+      const depth = ((row + elapsed * 0.8) % 7) / 7;
+      const distance = depth ** 2;
+      const edge = radius * (0.42 + distance * 0.9);
+      const y = radius * (0.16 + distance * 0.78);
+      context.moveTo(-edge, y);
+      context.lineTo(edge, y);
+    }
+    context.stroke();
+
+    for (const [index, track] of tracks.entries()) {
+      const x = radius * track.radius;
+      const y = x * 0.39;
+      context.save();
+      context.rotate(track.tilt);
+      for (const offset of [-2.5, 2.5]) {
+        context.beginPath();
+        context.ellipse(0, 0, x + offset, y + offset, 0, 0, turn);
+        context.strokeStyle = ink(track.color, light ? 0.48 : 0.61);
+        context.stroke();
+      }
+
+      for (let stop = 0; stop < 6; stop++) {
+        const station = stop * turn / 6 + index * 0.3;
+        context.beginPath();
+        context.arc(x * Math.cos(station), y * Math.sin(station), 3.2, 0, turn);
+        context.fillStyle = light ? '#fff7fb' : '#21142e';
+        context.strokeStyle = ink(track.color, 0.92);
+        context.fill();
+        context.stroke();
+      }
+
+      // The carriage follows the tangent of its line. Each route uses a different speed.
+      const angle = elapsed * track.speed + index * 2.2;
+      const trainLength = Math.max(24, x * 0.20);
+      context.translate(x * Math.cos(angle), y * Math.sin(angle));
+      context.rotate(Math.atan2(y * Math.cos(angle) * track.speed, -x * Math.sin(angle) * track.speed));
+      context.fillStyle = ink(track.color, 0.95);
+      context.shadowBlur = light ? 7 : 16;
+      context.shadowColor = ink(track.color, 0.9);
+      context.beginPath();
+      context.roundRect(-trainLength / 2, -4, trainLength, 8, [2, 5, 5, 2]);
+      context.fill();
+      context.shadowBlur = 0;
+      context.fillStyle = '#141329';
+      for (let window = 0; window < 4; window++) {
+        context.fillRect(-trainLength * 0.36 + window * trainLength * 0.17, -1.6, trainLength * 0.11, 3.2);
+      }
+      context.fillStyle = '#fff';
+      context.fillRect(trainLength * 0.38, -1.6, 2, 3.2);
+      context.restore();
+    }
+    context.restore();
+  }
+
+  function tick(time) {
+    const delta = previous ? (time - previous) / 1000 : 0;
+    elapsed += Math.min(delta, 0.05);
+    previous = time;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function updateMotion() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    previous = 0;
+    draw();
+    if (visible && !paused && !document.hidden && !motionPreference.matches) {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  new ResizeObserver(() => {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    draw();
+  }).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updateMotion();
+  }).observe(canvas);
+  new MutationObserver(draw).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme']
+  });
+
+  function syncPreference() {
+    toggle.hidden = motionPreference.matches;
+    updateMotion();
+  }
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.title = paused ? 'Play background animation' : 'Pause background animation';
+    toggle.firstElementChild.textContent = paused ? '▶' : 'Ⅱ';
+    updateMotion();
+  });
+  toggle.title = 'Pause background animation';
+  document.addEventListener('visibilitychange', updateMotion);
+  motionPreference.addEventListener('change', syncPreference);
+  syncPreference();
+}
+
+initMetroMotion();
