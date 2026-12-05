@@ -129,7 +129,6 @@ footer span:last-child { margin-inline-start: auto; }
 @media (max-width: 500px) {
   .head-inner, main, footer { padding-inline: 12px; }
   .head-inner { min-height: 65px; gap: 8px; }
-  .brand img { width: 34px; height: 34px; }
   .brand { font-size: 19px; gap: 6px; }
   .brand small { display: none; }
   .lang button { padding-inline: 8px; font-size: 13px; }

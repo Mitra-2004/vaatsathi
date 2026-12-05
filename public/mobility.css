@@ -9,7 +9,6 @@ body[data-line=purple] { --theme:#c5a5ff; --accent:#6945bc; --accent-dark:#e1ccf
 body[data-line=blue] { --theme:#78ddff; --accent:#12628c; --accent-dark:#b0eeff; --rose:#20374d; --glow:#009fdb40; }
 body { background:radial-gradient(ellipse 90% 36rem at 90% 5rem,var(--glow),transparent),var(--paper); }
 .site-head { position:sticky; top:0; z-index:4; background:#111121f5; }
-.brand-icon { border-radius:25%; }
 .brand small { color:var(--theme); }
 .lang { background:#232139; }
 .lang button[aria-pressed=true] { color:#181326; background:var(--theme); }
