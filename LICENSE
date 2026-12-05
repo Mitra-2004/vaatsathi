@@ -1,11 +1,21 @@
-VaatSathi / MetroSathi — All Rights Reserved
+MIT License
 
-Copyright (c) 2026 the respective copyright holders of VaatSathi / MetroSathi.
+Copyright (c) 2026 VaatSathi contributors
 
-The original project source code, documentation, visual assets and website design are made publicly available for viewing and hackathon evaluation. Permission is granted to access and operate the public application and to run the project locally solely for non-commercial hackathon evaluation.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Except for these permissions, rights granted by applicable law or GitHub's Terms of Service, no permission is granted to reproduce, modify, redistribute, republish, commercially exploit, or deploy copies of the original project or its original assets without prior written permission from the relevant copyright holders.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-Third-party software, datasets, maps, assets and services remain subject to their respective licenses and terms. Nothing in this notice restricts rights granted under those licenses, including ODbL 1.0, CC0 and MIT-0 where applicable. Previously granted licenses, if any, are unaffected.
-
-THE PROJECT IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND, TO THE EXTENT PERMITTED BY APPLICABLE LAW.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

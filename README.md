@@ -100,9 +100,9 @@ The station board shows the complete PCMC–Swargate, Vanaz–Ramwadi and Maan�
 - **Nearby bus stops.** The board shows up to three distinct stops within 900 m of the mapped metro point from [Reclaim.CITY's Pune schedule snapshot](https://github.com/reclaimchennai/India_GTFS/blob/main/maharashtra/pune/bus.zip) (feed validity 14 Nov 2026–13 May 2027), originally from [croyla/pmpml-gtfs](https://github.com/croyla/pmpml-gtfs) (MIT-0). The displayed distance is straight-line. Route numbers are scheduled services from that snapshot and are not real-time arrivals or recommendations about road crossings. Live vehicle positions, if configured, continue to come from the separate operator feed.
 - **Opening animation.** The intro plays once per browser session and can be replayed using **Replay intro** or `/?intro=1`. It is skipped when the device requests reduced motion.
 
-## Copyright and usage
+## License
 
-Original VaatSathi / MetroSathi code and design are source-available, with all rights reserved. Public use and non-commercial hackathon evaluation are permitted under the [project terms](LICENSE). Unauthorized redistribution and commercial reuse are not permitted except where applicable law or platform terms grant rights. Third-party licenses remain unchanged.
+Original VaatSathi code, documentation and design are available under the [MIT License](LICENSE). Third-party data, maps, software, assets and services are subject to their respective licenses and terms. See [Station board and nearby bus data](#station-board-and-nearby-bus-data) for data sources and attributions.
 
 ## VaatSathi 3.0 standalone upgrade
 
