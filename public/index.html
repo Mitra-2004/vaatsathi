@@ -29,7 +29,29 @@ body.module-shell { --sidebar-width: 252px; }
 .module-shell .commute-grid.module-single { grid-template-columns:minmax(0,1fr); }
 .module-shell .v3 { margin-top:1.5rem; }
 #module-toggle { display:inline-flex; align-items:center; min-height:44px; flex:none; }
-#module-sidebar:not(.module-open) { display:none!important; }
+#module-sidebar {
+  transform: translateX(-105%);
+  visibility: hidden;
+  transition: transform 220ms ease, visibility 220ms;
+}
+#module-sidebar.module-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+#module-edge { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .module-shell #module-edge {
+    display: block;
+    position: fixed;
+    inset: var(--module-header, 76px) auto 0 0;
+    width: 12px;
+    z-index: 4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #module-sidebar { transition: none; }
+}
 @media(max-width:900px) { #module-sidebar { width:min(300px,88vw); } }
 @media(max-width:480px) { .module-shell .head-inner { flex-wrap:wrap; } }
 </style>
@@ -73,7 +95,8 @@ body.module-shell { --sidebar-width: 252px; }
       </div>
     </div>
   </header>
-<nav id="module-sidebar" aria-label="VaatSathi features" hidden><div class="module-sidebar-inner"><div class="module-caption">VAATSATHI · METRO HUB</div><a href="#home" data-module="home"><span class="module-icon" aria-hidden="true">⌂</span><span><strong>Home</strong><small>Overview</small></span></a><a href="#stations-board" data-module="stations-board"><span class="module-icon" aria-hidden="true">◎</span><span><strong>Stations</strong><small>Metro lines and GPS</small></span></a><a href="#journey" data-module="journey"><span class="module-icon" aria-hidden="true">↗</span><span><strong>Commute planner</strong><small>First and last mile</small></span></a><a href="#hub-route" data-module="hub-route"><span class="module-icon" aria-hidden="true">⇄</span><span><strong>Route copilot</strong><small>Intelligent journeys</small></span></a><a href="#hub-network" data-module="hub-network"><span class="module-icon" aria-hidden="true">▦</span><span><strong>Crowd intelligence</strong><small>Network and occupancy</small></span></a><a href="#feed-heading" data-module="feed-heading"><span class="module-icon" aria-hidden="true">▤</span><span><strong>Crowds &amp; feeders</strong><small>Bus connections</small></span></a><a href="#cost-heading" data-module="cost-heading"><span class="module-icon" aria-hidden="true">₹</span><span><strong>Cost comparison</strong><small>Travel savings</small></span></a><a href="#sign-assistant" data-module="sign-assistant"><span class="module-icon" aria-hidden="true">✧</span><span><strong>AI travel assistant</strong><small>Camera, voice and last mile</small></span></a><a href="#hub-safety" data-module="hub-safety"><span class="module-icon" aria-hidden="true">⊕</span><span><strong>Safety</strong><small>Incidents and accessibility</small></span></a><a href="#access-heading" data-module="access-heading"><span class="module-icon" aria-hidden="true">✓</span><span><strong>Station support</strong><small>Feedback and CSV</small></span></a><a href="#hub-community" data-module="hub-community"><span class="module-icon" aria-hidden="true">♧</span><span><strong>Community</strong><small>Lost &amp; found, buddies, builders</small></span></a><a href="#hub-guide" data-module="hub-guide"><span class="module-icon" aria-hidden="true">?</span><span><strong>Rider guide</strong><small>First-time travel</small></span></a><a href="#hub-data" data-module="hub-data"><span class="module-icon" aria-hidden="true">⚙</span><span><strong>Data &amp; simulator</strong><small>Connections and demo</small></span></a><div class="module-caption module-clock-label">PUNE NETWORK CLOCK</div><time id="module-clock"></time><p class="module-note">Estimates and simulation are labelled separately from authorized live data.</p></div></nav>
+<div id="module-edge" aria-hidden="true"></div>
+<nav id="module-sidebar" aria-label="VaatSathi features" hidden inert><div class="module-sidebar-inner"><div class="module-caption">VAATSATHI · METRO HUB</div><a href="#home" data-module="home"><span class="module-icon" aria-hidden="true">⌂</span><span><strong>Home</strong><small>Overview</small></span></a><a href="#stations-board" data-module="stations-board"><span class="module-icon" aria-hidden="true">◎</span><span><strong>Stations</strong><small>Metro lines and GPS</small></span></a><a href="#journey" data-module="journey"><span class="module-icon" aria-hidden="true">↗</span><span><strong>Commute planner</strong><small>First and last mile</small></span></a><a href="#hub-route" data-module="hub-route"><span class="module-icon" aria-hidden="true">⇄</span><span><strong>Route copilot</strong><small>Intelligent journeys</small></span></a><a href="#hub-network" data-module="hub-network"><span class="module-icon" aria-hidden="true">▦</span><span><strong>Crowd intelligence</strong><small>Network and occupancy</small></span></a><a href="#feed-heading" data-module="feed-heading"><span class="module-icon" aria-hidden="true">▤</span><span><strong>Crowds &amp; feeders</strong><small>Bus connections</small></span></a><a href="#cost-heading" data-module="cost-heading"><span class="module-icon" aria-hidden="true">₹</span><span><strong>Cost comparison</strong><small>Travel savings</small></span></a><a href="#sign-assistant" data-module="sign-assistant"><span class="module-icon" aria-hidden="true">✧</span><span><strong>AI travel assistant</strong><small>Camera, voice and last mile</small></span></a><a href="#hub-safety" data-module="hub-safety"><span class="module-icon" aria-hidden="true">⊕</span><span><strong>Safety</strong><small>Incidents and accessibility</small></span></a><a href="#access-heading" data-module="access-heading"><span class="module-icon" aria-hidden="true">✓</span><span><strong>Station support</strong><small>Feedback and CSV</small></span></a><a href="#hub-community" data-module="hub-community"><span class="module-icon" aria-hidden="true">♧</span><span><strong>Community</strong><small>Lost &amp; found, buddies, builders</small></span></a><a href="#hub-guide" data-module="hub-guide"><span class="module-icon" aria-hidden="true">?</span><span><strong>Rider guide</strong><small>First-time travel</small></span></a><a href="#hub-data" data-module="hub-data"><span class="module-icon" aria-hidden="true">⚙</span><span><strong>Data &amp; simulator</strong><small>Connections and demo</small></span></a><div class="module-caption module-clock-label">PUNE NETWORK CLOCK</div><time id="module-clock"></time><p class="module-note">Estimates and simulation are labelled separately from authorized live data.</p></div></nav>
   <main id="assistant" tabindex="-1">
     <section class="intro metro-hero">
       <div class="hero-copy">
@@ -471,11 +494,59 @@ function route(scroll=false){
  sidebar.querySelectorAll('[data-module]').forEach(a=>{if(a.dataset.module===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  closeMenu();if(scroll){window.scrollTo(0,0);main.focus({preventScroll:true});}
 }
-function closeMenu(){sidebar.classList.remove('module-open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰ Menu';}
-toggle.addEventListener('click',()=>{const open=sidebar.classList.toggle('module-open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'✕ Close':'☰ Menu';if(open)sidebar.querySelector('[aria-current="page"]')?.focus();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sidebar.classList.contains('module-open')){closeMenu();toggle.focus();}});
-document.addEventListener('pointerdown',e=>{if(sidebar.classList.contains('module-open')&&!sidebar.contains(e.target)&&!toggle.contains(e.target)){closeMenu();}});
-sidebar.addEventListener('click',e=>{const a=e.target.closest('[data-module]');if(a&&location.hash===a.hash){e.preventDefault();route(true);}});
+const edge = document.getElementById('module-edge');
+let pinned = false;
+
+function setMenu(open) {
+  sidebar.classList.toggle('module-open', open);
+  sidebar.inert = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.textContent = open ? '✕ Close' : '☰ Menu';
+}
+
+function closeMenu() {
+  pinned = false;
+  setMenu(false);
+}
+
+edge.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse') setMenu(true);
+});
+sidebar.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse' && !pinned && !sidebar.contains(document.activeElement)) {
+    closeMenu();
+  }
+});
+sidebar.addEventListener('focusout', event => {
+  if (!pinned && !sidebar.contains(event.relatedTarget) && !sidebar.matches(':hover')) {
+    closeMenu();
+  }
+});
+toggle.addEventListener('click', () => {
+  if (sidebar.classList.contains('module-open')) {
+    closeMenu();
+    return;
+  }
+  pinned = true;
+  setMenu(true);
+  sidebar.querySelector('[aria-current="page"]')?.focus();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && sidebar.classList.contains('module-open')) {
+    closeMenu();
+    toggle.focus();
+  }
+});
+document.addEventListener('pointerdown', event => {
+  if (!sidebar.contains(event.target) && !toggle.contains(event.target)) closeMenu();
+});
+sidebar.addEventListener('click', event => {
+  const link = event.target.closest('[data-module]');
+  if (link && location.hash === link.hash) {
+    event.preventDefault();
+    route(true);
+  }
+});
 window.addEventListener('hashchange',()=>route(true));
 const header=document.querySelector('.site-head');const size=()=>document.body.style.setProperty('--module-header',header.getBoundingClientRect().height+'px');size();window.addEventListener('resize',size);if('ResizeObserver' in window)new ResizeObserver(size).observe(header);
 const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});const tick=()=>{document.getElementById('module-clock').textContent=fmt.format(new Date());};tick();setInterval(tick,1000);
