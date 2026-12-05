@@ -15,7 +15,7 @@
   <script type="module" src="/metro-hub.mjs"></script>
 <style>
 body.module-shell { --sidebar-width: 252px; }
-#module-sidebar { position:fixed; inset:var(--module-header,76px) auto 0 0; width:min(var(--sidebar-width),88vw); box-shadow:8px 12px 35px #0008; overflow-y:auto; overscroll-behavior:contain; border-right:1px solid var(--line); background:var(--paper); z-index:5; }
+#module-sidebar { position:fixed; inset:var(--module-header,76px) auto 0 0; width:min(var(--sidebar-width),88vw); box-shadow:8px 12px 35px #0008; overflow-y:auto; overscroll-behavior:contain; border-right:1px solid var(--line); background:var(--paper); background:color-mix(in srgb, var(--paper) 58%, transparent); z-index:5; }
 .module-sidebar-inner { padding:1rem .8rem 1.4rem; display:grid; gap:.25rem; }
 .module-caption { font-size:.7rem; font-weight:800; letter-spacing:.12em; color:var(--muted); padding:.6rem .65rem; }
 #module-sidebar a { display:flex; gap:.7rem; align-items:center; min-height:48px; padding:.55rem .65rem; border-radius:.65rem; text-decoration:none; color:var(--ink); border:1px solid transparent; }
