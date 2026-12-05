@@ -30,6 +30,9 @@ const staticFiles = {
   '/practice-sign.png': ['practice-sign.png', 'image/png'],
   '/favicon.ico': ['favicon.ico', 'image/x-icon'],
   '/favicon.png': ['favicon.png', 'image/png'],
+  '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
+  '/icon-192.png': ['icon-192.png', 'image/png'],
+  '/icon-512.png': ['icon-512.png', 'image/png'],
   '/icon.svg': ['icon.svg', 'image/svg+xml']
 };
 const limit = 10 * 1024 * 1024;
