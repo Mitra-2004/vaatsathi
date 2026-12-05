@@ -13,6 +13,24 @@
   <link rel="stylesheet" href="/metro-hub.css">
   <script type="module" src="/app.js"></script>
   <script type="module" src="/metro-hub.mjs"></script>
+<style>
+body.module-shell { --sidebar-width: 252px; }
+#module-sidebar { position:fixed; inset:76px auto 0 0; width:var(--sidebar-width); overflow-y:auto; overscroll-behavior:contain; border-right:1px solid var(--line); background:var(--paper); z-index:5; }
+.module-sidebar-inner { padding:1rem .8rem 1.4rem; display:grid; gap:.25rem; }
+.module-caption { font-size:.7rem; font-weight:800; letter-spacing:.12em; color:var(--muted); padding:.6rem .65rem; }
+#module-sidebar a { display:flex; gap:.7rem; align-items:center; min-height:48px; padding:.55rem .65rem; border-radius:.65rem; text-decoration:none; color:var(--ink); border:1px solid transparent; }
+#module-sidebar a:hover { background:var(--panel); }
+#module-sidebar a[aria-current="page"] { background:var(--rose); border-color:var(--theme); color:var(--theme); }
+#module-sidebar a:focus-visible,#module-toggle:focus-visible { outline:2px solid var(--theme); outline-offset:2px; }
+.module-icon { width:1.5rem; flex:none; text-align:center; font-size:1.15rem; }
+#module-sidebar strong,#module-sidebar small { display:block; } #module-sidebar small { color:var(--muted); font-size:.75rem; line-height:1.35; margin-top:.12rem; }
+.module-clock-label { margin-top:.75rem; border-top:1px solid var(--line); } #module-clock { padding:0 .65rem; font-variant-numeric:tabular-nums; font-size:1.4rem; font-weight:700; } .module-note { padding:.25rem .65rem; font-size:.75rem; color:var(--muted); }
+.module-shell main,.module-shell footer { margin-left:var(--sidebar-width); margin-right:0; max-width:none; }
+.module-shell .commute-grid.module-single { grid-template-columns:minmax(0,1fr); }
+.module-shell .v3 { margin-top:1.5rem; }
+#module-toggle { display:none; }
+@media(max-width:900px) { .module-shell main,.module-shell footer { margin-left:auto; margin-right:auto; } #module-toggle { display:inline-flex; align-items:center; min-height:44px; } #module-sidebar { top:var(--module-header,76px); width:min(300px,88vw); box-shadow:8px 12px 35px #0008; } #module-sidebar:not(.module-open) { display:none!important; } }
+</style>
 </head>
 <body data-line="pink">
   <div id="metro-loader" class="metro-loader" hidden aria-hidden="true">
@@ -41,6 +59,7 @@
   <a class="skip" href="#assistant" data-t="skip">Skip to assistant</a>
   <header class="site-head">
     <div class="head-inner">
+<button type="button" class="quiet" id="module-toggle" aria-controls="module-sidebar" aria-expanded="false" hidden>☰ Menu</button>
       <a class="brand" href="/" aria-label="VaatSathi">
         <img width="40" height="40" src="/icon.svg" alt="">
         <span>VaatSathi <small lang="mr">वाटसाथी</small></span>
@@ -52,6 +71,7 @@
       </div>
     </div>
   </header>
+<nav id="module-sidebar" aria-label="VaatSathi features" hidden><div class="module-sidebar-inner"><div class="module-caption">VAATSATHI · METRO HUB</div><a href="#home" data-module="home"><span class="module-icon" aria-hidden="true">⌂</span><span><strong>Home</strong><small>Overview</small></span></a><a href="#stations-board" data-module="stations-board"><span class="module-icon" aria-hidden="true">◎</span><span><strong>Stations</strong><small>Metro lines and GPS</small></span></a><a href="#journey" data-module="journey"><span class="module-icon" aria-hidden="true">↗</span><span><strong>Commute planner</strong><small>First and last mile</small></span></a><a href="#hub-route" data-module="hub-route"><span class="module-icon" aria-hidden="true">⇄</span><span><strong>Route copilot</strong><small>Intelligent journeys</small></span></a><a href="#hub-network" data-module="hub-network"><span class="module-icon" aria-hidden="true">▦</span><span><strong>Crowd intelligence</strong><small>Network and occupancy</small></span></a><a href="#feed-heading" data-module="feed-heading"><span class="module-icon" aria-hidden="true">▤</span><span><strong>Crowds &amp; feeders</strong><small>Bus connections</small></span></a><a href="#cost-heading" data-module="cost-heading"><span class="module-icon" aria-hidden="true">₹</span><span><strong>Cost comparison</strong><small>Travel savings</small></span></a><a href="#sign-assistant" data-module="sign-assistant"><span class="module-icon" aria-hidden="true">✧</span><span><strong>AI travel assistant</strong><small>Camera, voice and last mile</small></span></a><a href="#hub-safety" data-module="hub-safety"><span class="module-icon" aria-hidden="true">⊕</span><span><strong>Safety</strong><small>Incidents and accessibility</small></span></a><a href="#access-heading" data-module="access-heading"><span class="module-icon" aria-hidden="true">✓</span><span><strong>Station support</strong><small>Feedback and CSV</small></span></a><a href="#hub-community" data-module="hub-community"><span class="module-icon" aria-hidden="true">♧</span><span><strong>Community</strong><small>Lost &amp; found, buddies, builders</small></span></a><a href="#hub-guide" data-module="hub-guide"><span class="module-icon" aria-hidden="true">?</span><span><strong>Rider guide</strong><small>First-time travel</small></span></a><a href="#hub-data" data-module="hub-data"><span class="module-icon" aria-hidden="true">⚙</span><span><strong>Data &amp; simulator</strong><small>Connections and demo</small></span></a><div class="module-caption module-clock-label">PUNE NETWORK CLOCK</div><time id="module-clock"></time><p class="module-note">Estimates and simulation are labelled separately from authorized live data.</p></div></nav>
   <main id="assistant" tabindex="-1">
     <section class="intro metro-hero">
       <div class="hero-copy">
@@ -427,5 +447,36 @@
     </section>
   </main>
   <footer><strong>VaatSathi</strong><span data-t="track">Civic and Community Tools</span><span data-t="team">Ved Khairnar (Lead) · Yugraj Mangate · Rajesh Kakade · Gaurav Ghanwat</span></footer>
+<script type="module">
+const sidebar=document.getElementById('module-sidebar'), toggle=document.getElementById('module-toggle'), main=document.getElementById('assistant');
+const journey=document.getElementById('journey'), hub=document.getElementById('metro-hub');
+const hero=main.querySelector('.metro-hero'), linePicker=main.querySelector('.line-picker'), vision=main.querySelector('.vision');
+const board=document.getElementById('stations-board'), sign=document.getElementById('sign-assistant');
+const journeyHead=journey.querySelector('.mobility-heading'), grids=[...journey.querySelectorAll('.commute-grid')];
+const legacy=[document.getElementById('journey-form'),...['feed-heading','cost-heading','access-heading'].map(id=>document.getElementById(id).closest('section'))];
+const hubHead=hub.querySelector('header'), hubNav=hub.querySelector('.v3-nav'), hubSections=[...hub.querySelectorAll(':scope > section')];
+const pages=new Set([...sidebar.querySelectorAll('[data-module]')].map(a=>a.dataset.module));
+const aliases={'assistant':'home','metro-hub':'hub-route','station-heading':'stations-board','journey-heading':'journey','panel-title':'sign-assistant'};
+const set=(el,show)=>{if(el)el.hidden=!show;};
+function route(scroll=false){
+ let raw=location.hash.slice(1), key=aliases[raw]||raw;
+ if(!pages.has(key)){const target=document.getElementById(raw);key=target?.closest('[id^="hub-"]')?.id||'home';}
+ const old=key==='journey'||['feed-heading','cost-heading','access-heading'].includes(key);
+ const modern=key.startsWith('hub-');
+ set(hero,key==='home');set(vision,key==='home');set(linePicker,key==='home'||key==='stations-board');set(board,key==='stations-board');set(sign,key==='sign-assistant');
+ set(journey,old);set(journeyHead,key==='journey');legacy.forEach((el,i)=>set(el,key===['journey','feed-heading','cost-heading','access-heading'][i]));grids.forEach(g=>{set(g,[...g.children].some(c=>!c.hidden));g.classList.add('module-single');});
+ set(hub,modern);set(hubHead,modern);set(hubNav,false);hubSections.forEach(el=>set(el,key===el.id));
+ sidebar.querySelectorAll('[data-module]').forEach(a=>{if(a.dataset.module===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ closeMenu();if(scroll){window.scrollTo(0,0);main.focus({preventScroll:true});}
+}
+function closeMenu(){sidebar.classList.remove('module-open');toggle.setAttribute('aria-expanded','false');}
+toggle.addEventListener('click',()=>{const open=sidebar.classList.toggle('module-open');toggle.setAttribute('aria-expanded',String(open));if(open)sidebar.querySelector('[aria-current="page"]')?.focus();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sidebar.classList.contains('module-open')){closeMenu();toggle.focus();}});
+sidebar.addEventListener('click',e=>{const a=e.target.closest('[data-module]');if(a&&location.hash===a.hash){e.preventDefault();route(true);}});
+window.addEventListener('hashchange',()=>route(true));
+const header=document.querySelector('.site-head');const size=()=>document.body.style.setProperty('--module-header',header.getBoundingClientRect().height+'px');size();window.addEventListener('resize',size);
+const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});const tick=()=>{document.getElementById('module-clock').textContent=fmt.format(new Date());};tick();setInterval(tick,1000);
+document.body.classList.add('module-shell');sidebar.hidden=false;toggle.hidden=false;if(!location.hash&&new URLSearchParams(location.search).has('from'))history.replaceState(null,'',location.pathname+location.search+'#hub-route');route();
+</script>
 </body>
 </html>
