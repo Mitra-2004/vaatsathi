@@ -60,7 +60,7 @@ body.module-shell { --sidebar-width: 252px; }
   transition-delay: 0s;
 }
 #module-edge { display: none; }
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
   .module-shell #module-edge {
     display: block;
     position: fixed;
@@ -69,10 +69,35 @@ body.module-shell { --sidebar-width: 252px; }
     z-index: 4;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #module-sidebar { transition: none; }
+@media (min-width: 901px) {
+  :is(#assistant, footer) {
+    margin-left: max(0px, (100% - 1192px) / 2);
+    transition: margin-left 220ms ease;
+  }
+  .module-content-shifted :is(#assistant, footer) {
+    margin-left: max(var(--sidebar-width), (100% - 1192px + var(--sidebar-width)) / 2);
+  }
 }
-@media(max-width:900px) { #module-sidebar { width:min(300px,88vw); } }
+@media (max-width: 900px) {
+  #module-sidebar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-height: 0;
+    box-shadow: none;
+    border-right: 0;
+    transform: none;
+    scroll-margin-top: var(--module-header, 76px);
+    transition: max-height 220ms ease, visibility 220ms;
+  }
+  #module-sidebar.module-open {
+    max-height: 55dvh;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #module-sidebar, :is(#assistant, footer) { transition: none; }
+}
 @media (max-width: 480px) {
   .module-shell .head-inner { gap: 6px; }
 }
@@ -531,6 +556,7 @@ let pinned = false;
 
 function setMenu(open) {
   sidebar.classList.toggle('module-open', open);
+  document.body.classList.toggle('module-content-shifted', open);
   sidebar.inert = !open;
   toggle.setAttribute('aria-expanded', String(open));
 }
@@ -560,6 +586,7 @@ toggle.addEventListener('click', () => {
   }
   pinned = true;
   setMenu(true);
+  if (matchMedia('(max-width: 900px)').matches) sidebar.scrollIntoView({ block: 'start' });
   sidebar.querySelector('[aria-current="page"]')?.focus();
 });
 document.addEventListener('keydown', event => {
@@ -567,9 +594,6 @@ document.addEventListener('keydown', event => {
     closeMenu();
     toggle.focus();
   }
-});
-document.addEventListener('pointerdown', event => {
-  if (!sidebar.contains(event.target) && !toggle.contains(event.target)) closeMenu();
 });
 sidebar.addEventListener('click', event => {
   const link = event.target.closest('[data-module]');
