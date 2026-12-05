@@ -28,6 +28,8 @@ const staticFiles = {
   '/strings.js': ['strings.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
   '/practice-sign.png': ['practice-sign.png', 'image/png'],
+  '/vaatsarthi-wordmark-dark.webp': ['vaatsarthi-wordmark-dark.webp', 'image/webp'],
+  '/vaatsarthi-wordmark-light.webp': ['vaatsarthi-wordmark-light.webp', 'image/webp'],
   '/favicon.ico': ['favicon.ico', 'image/x-icon'],
   '/favicon.png': ['favicon.png', 'image/png'],
   '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
