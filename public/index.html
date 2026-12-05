@@ -440,8 +440,27 @@ html:not([data-theme=light]) .brand-wordmark--light {
       </section>
 
       <section class="mobility-card" id="hub-network" aria-labelledby="hub-network-title">
-        <h3 id="hub-network-title">Network and crowd</h3>
+        <h3 id="hub-network-title">Crowd intelligence</h3>
         <p id="v3-network-state"></p>
+        <section class="v3-heatmap-panel" aria-labelledby="crowd-heatmap-title">
+          <h4 id="crowd-heatmap-title">Station crowd heatmap</h4>
+          <div class="v3-actions">
+            <label>Metro line<select id="v3-heat-line">
+              <option value="purple">Purple Line</option><option value="blue">Blue Line</option><option value="pink" selected>Pink Line</option>
+            </select></label>
+            <label>Time band<select id="v3-band">
+              <option value="0">Now</option><option value="15">In 15 minutes</option><option value="30">In 30 minutes</option><option value="60">In an hour</option>
+            </select></label>
+          </div>
+          <ul class="v3-heatmap-legend" aria-label="Crowd levels">
+            <li class="heat-light">Light</li>
+            <li class="heat-moderate">Moderate</li>
+            <li class="heat-packed">Packed</li>
+            <li class="heat-unknown">Unknown</li>
+          </ul>
+          <div id="v3-heatmap" class="v3-heatmap"></div>
+          <a href="#hub-data">Open the crowd simulator</a>
+        </section>
         <div id="v3-lines" class="v3-grid"></div>
         <div class="v3-network">
           <div id="v3-map" class="v3-map" aria-label="Station map. An accessible station selector follows."></div>
@@ -456,15 +475,6 @@ html:not([data-theme=light]) .brand-wordmark--light {
             <label><input id="v3-share-report" type="checkbox"> Share this report when community sync is enabled</label>
           </div>
         </div>
-        <div class="v3-actions">
-          <label>Heatmap corridor<select id="v3-heat-line">
-            <option value="purple">Purple Line</option><option value="blue">Blue Line</option><option value="pink" selected>Pink Line</option>
-          </select></label>
-          <label>Time band<select id="v3-band">
-            <option value="0">Now</option><option value="15">In 15 minutes</option><option value="30">In 30 minutes</option><option value="60">In an hour</option>
-          </select></label>
-        </div>
-        <div id="v3-heatmap" class="v3-heatmap" aria-label="Station crowd heatmap"></div>
       </section>
 
       <section class="mobility-card" id="hub-safety" aria-labelledby="hub-safety-title">

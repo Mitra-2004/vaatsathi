@@ -19,9 +19,37 @@
 .v3-map svg { display:block; width:100%; height:100%; }
 .v3-map svg circle { cursor:pointer; }
 .v3-network { display:grid; gap:1rem; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); margin:.85rem 0; }
-.v3-heatmap { display:grid; gap:.4rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); }
-.v3-heatmap button { display:grid; gap:.15rem; font-size:.9rem; padding:.55rem; overflow-wrap:anywhere; }
-.v3 .heat-light { border-color:#388663; }.v3 .heat-moderate { border-color:#b58b33; }.v3 .heat-packed { border-color:#da687c; }
+.v3-heatmap-panel { margin:1rem 0; }
+.v3-heatmap-panel h4 { margin:0; }
+.v3-heatmap-panel > a { display:inline-block; margin-top:.6rem; }
+.v3-heatmap-legend { display:flex; flex-wrap:wrap; gap:.35rem .85rem; list-style:none; padding:0; margin:.55rem 0; }
+.v3-heatmap-legend li { display:flex; align-items:center; gap:.35rem; font-size:.85rem; }
+.v3-heatmap-legend li::before {
+  content:'';
+  width:.75rem;
+  height:.75rem;
+  border-radius:.2rem;
+  background:var(--heat-color);
+}
+.v3-heatmap { display:grid; gap:.5rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); }
+.v3 .v3-heatmap button {
+  display:grid;
+  align-content:start;
+  justify-content:stretch;
+  gap:.2rem;
+  padding:.65rem;
+  text-align:left;
+  font-size:.9rem;
+  overflow-wrap:anywhere;
+  border-color:var(--heat-color);
+  background:color-mix(in srgb, var(--heat-color) 20%, var(--control));
+}
+.v3 .v3-heatmap button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--ink); }
+.v3 .v3-heatmap button:hover { border-color:var(--ink); }
+.v3 .heat-light { --heat-color:#388663; }
+.v3 .heat-moderate { --heat-color:#b58b33; }
+.v3 .heat-packed { --heat-color:#da687c; }
+.v3 .heat-unknown { --heat-color:#87919f; }
 .v3 details { border-top:1px solid var(--line); padding:.65rem 0; margin:.55rem 0; }
 .v3 summary { cursor:pointer; font-weight:750; padding:.2rem 0; }
 .v3-alert { position:sticky; bottom:.65rem; z-index:3; padding:.8rem; border:1px solid var(--theme); border-radius:.7rem; background:var(--paper); box-shadow:0 5px 20px #0006; }
