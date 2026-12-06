@@ -171,3 +171,5 @@ flowchart TD
 4. Run the practice-sign flow in Marathi, Hindi or English. Use a real sign and audio only when the Gemini service is configured and tested.
 5. Save a journey, reload offline after the first online load, and restore the trip. Try local community search and buddy matching. On a connected pilot environment, review a shared post with moderator access.
 6. Deploy the included Dockerfile to Cloud Run using the existing instructions above. Use platform secrets for network and moderation credentials. Verify `/api/status`, `/api/network`, `/api/community` and the browser flows on the actual deployment.
+
+For mocked feed failure and freshness scenarios, see [transit feed failure review](docs/feed-failure-review.md).
