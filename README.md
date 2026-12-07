@@ -173,3 +173,5 @@ flowchart TD
 6. Deploy the included Dockerfile to Cloud Run using the existing instructions above. Use platform secrets for network and moderation credentials. Verify `/api/status`, `/api/network`, `/api/community` and the browser flows on the actual deployment.
 
 For mocked feed failure and freshness scenarios, see [transit feed failure review](docs/feed-failure-review.md).
+
+For manual browser permission failure scenarios, see [permission denial review](docs/permission-denial-review.md).
