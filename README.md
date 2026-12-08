@@ -175,3 +175,7 @@ flowchart TD
 For mocked feed failure and freshness scenarios, see [transit feed failure review](docs/feed-failure-review.md).
 
 For manual browser permission failure scenarios, see [permission denial review](docs/permission-denial-review.md).
+
+## Location permission regression
+
+Manually test location access with permission denied, permission granted but low accuracy, and a confirmed accurate exit location. Check that the fallback directions remain available and that the app does not represent a low-accuracy fix as an exact exit. These are proposed checks, not verified results.
