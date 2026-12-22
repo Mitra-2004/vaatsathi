@@ -79,9 +79,9 @@ export const lines = {
 export const stations = new Map(Object.values(lines).flatMap(line => line.stations.map(
   ([id, ...names]) => [id, names]
 )));
-const getIndex = locale => ({ en: 0, mr: 1, hi: 2 })[locale] ?? 0;
+const getIndex = locale => locale === 'mr' ? 1 : locale === 'hi' ? 2 : 0;
 export const stationName = (id, locale) => stations.get(id)?.[getIndex(locale)] || '';
-export const lineName = (id, locale) => lines[id]?.names[getIndex(locale)] || '';
+export const lineName = (id, locale) => Object.hasOwn(lines, id) ? lines[id].names[getIndex(locale)] || '' : '';
 
 const verifyService = new Set(['range-hill','baner-gaon','baner-pashan','bhosale-nagar','pink-shivajinagar']);
 export const isBoardable = id => stations.has(id) && !verifyService.has(id);
