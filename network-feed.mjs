@@ -1,14 +1,15 @@
 import { isBoardable, lines, stations } from './public/network.mjs';
 
 const minute = 60000;
+const parseTimestamp = value => typeof value === 'string' ? Date.parse(value) : NaN;
 const recent = (value, now, age) => {
-  const time = typeof value === 'string' ? Date.parse(value) : NaN;
+  const time = parseTimestamp(value);
   return Number.isFinite(time) && time <= now && now - time <= age ? time : null;
 };
 const percentage = value => Number.isFinite(value) && value >= 0 && value <= 100 ? Math.round(value) : null;
 const info = value => typeof value === 'string' ? value.trim().slice(0, 100) : '';
 const arrivals = (values, now) => (Array.isArray(values) ? values : []).slice(0, 25)
-  .map(item => ({ at: Date.parse(item?.at), destination: info(item?.destination), line: item?.line }))
+  .map(item => ({ at: parseTimestamp(item?.at), destination: info(item?.destination), line: item?.line }))
   .filter(item => item.at >= now && item.at <= now + 120 * minute && item.destination && Object.hasOwn(lines, item.line))
   .sort((a, b) => a.at - b.at);
 
@@ -26,7 +27,7 @@ export function normalizeNetwork(raw, now = Date.now()) {
     const stamp = item.observedAt == null ? at : recent(item.observedAt, now, 10 * minute);
     if (stamp == null) continue;
     const forecasts = (Array.isArray(item.forecasts) ? item.forecasts : []).slice(0, 16)
-      .map(forecast => ({ at: Date.parse(forecast?.at), crowd: percentage(forecast?.crowd) }))
+      .map(forecast => ({ at: parseTimestamp(forecast?.at), crowd: percentage(forecast?.crowd) }))
       .filter(forecast => forecast.at > now && forecast.at <= now + 120 * minute && forecast.crowd != null);
     const coaches = (Array.isArray(item.coaches) ? item.coaches : []).slice(0, 12)
       .map(coach => ({ label: info(coach?.label), crowd: percentage(coach?.crowd) }))
