@@ -27,8 +27,10 @@ export function sanitizeRecord(input, now = Date.now()) {
     if (!/^[\p{L}\p{N}\s,+#.-]*$/u.test(result.tags)) return null;
   }
   if (kind === 'event') {
-    const date = typeof input.date === 'string' ? Date.parse(input.date + 'T23:59:59+05:30') : NaN;
-    if (!Number.isFinite(date) || date < now || date > now + 90 * day) return null;
+    if (typeof input.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) return null;
+    const date = Date.parse(input.date + 'T23:59:59+05:30');
+    if (!Number.isFinite(date) || new Date(date).toISOString().slice(0, 10) !== input.date ||
+        date < now || date > now + 90 * day) return null;
     result.date = input.date;
   }
   if (kind === 'incident') {
