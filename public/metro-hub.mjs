@@ -32,7 +32,12 @@ const nowMinute = () => demo.time ?? clockMinute(p25.format(new Date()));
 const now = () => Date.now();
 
 function read(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  try {
+    const stored = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(fallback) && !Array.isArray(stored)) return fallback;
+    if (typeof fallback === 'string' && typeof stored !== 'string') return fallback;
+    return stored ?? fallback;
+  } catch { return fallback; }
 }
 
 function save(key, value) {
