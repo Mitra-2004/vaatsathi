@@ -235,14 +235,15 @@ function locateCurrentStation() {
   const button = byId('locate-station');
   gpsSuggestion = undefined;
   const finish = (suggestion, status) => {
+    button.disabled = false;
+    if (locationStatus !== 'gpsChecking') return;
     gpsSuggestion = suggestion;
     locationStatus = status;
-    button.disabled = false;
     renderStationStatus();
   };
+  locationStatus = 'gpsChecking';
   if (!navigator.geolocation) return finish(undefined,'gpsNoMatch');
   button.disabled = true;
-  locationStatus = 'gpsChecking';
   renderStationStatus();
   navigator.geolocation.getCurrentPosition(({ coords }) => {
     const nearby = nearbyStation(coords.latitude,coords.longitude,coords.accuracy);
@@ -496,6 +497,7 @@ export function initMobility(nextLocale) {
   });
   byId('clear-station').addEventListener('click', () => {
     currentStation = null;
+    gpsSuggestion = undefined;
     locationStatus = undefined;
     storage.remove('current-station');
     renderStationTrack(false);
