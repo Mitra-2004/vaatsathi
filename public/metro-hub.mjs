@@ -552,7 +552,9 @@ function restoreTrip(query, announce = false) {
   formField('from').value = query.get('from');
   formField('to').value = query.get('to');
   if (clockMinute(query.get('depart')) != null) formField('start').value = query.get('depart');
-  if (clockMinute(query.get('arrive')) != null) formField('deadline').value = query.get('arrive');
+  const arrival = query.get('arrive');
+  formField('deadline').value = clockMinute(arrival) == null ? '' : arrival;
+  missed = false;
   formField('access').checked = query.get('access') === '1';
   renderRoute();
   if (announce) notice('Saved trip restored.');
