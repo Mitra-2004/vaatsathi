@@ -454,13 +454,14 @@ async function refreshFeed() {
       signal:AbortSignal.any([request.signal, AbortSignal.timeout(8500)])
     });
     if (request.signal.aborted) return;
-    feeds = response.ok ? await response.json() : undefined;
+    const next = response.ok ? await response.json() : undefined;
+    if (!request.signal.aborted) feeds = next;
   } catch {
     if (!request.signal.aborted) feeds = undefined;
   } finally {
     if (!request.signal.aborted) {
       renderFeed();
-      if (feeds?.configured) feedTimer = setTimeout(refreshFeed, 45000);
+      if (feeds?.configured !== false) feedTimer = setTimeout(refreshFeed, 45000);
     }
   }
 }
