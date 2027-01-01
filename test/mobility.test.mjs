@@ -1,3 +1,4 @@
+import { sanitizeRecord } from '../community.mjs';
 import { crowdAt } from '../public/commute-core.mjs';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
@@ -158,4 +159,13 @@ test('operator feed dates require strings without discarding valid rows', () => 
   assert.equal(readFeeder([{ ...feeder, observedAt: [observedAt] }, {
     ...feeder, observedAt
   }], 'wakad', now).length, 1);
+});
+
+test('community record and report IDs must be strings', () => {
+  const id = 'record-id-00000001';
+  const target = 'record-id-00000002';
+  const report = { kind: 'report', station: 'pcmc', id, target };
+  assert.equal(sanitizeRecord({ ...report, id: [id] }), null);
+  assert.equal(sanitizeRecord({ ...report, target: [target] }), null);
+  assert.equal(sanitizeRecord(report).target, target);
 });

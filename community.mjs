@@ -4,6 +4,7 @@ import { crowdReportsEnabled, readCrowdReports, writeCrowdReport } from './crowd
 
 export const recordKinds = ['crowd', 'incident', 'hazard', 'lost', 'found', 'buddy', 'event', 'feedback', 'report'];
 const idPattern = /^[\w-]{16,90}$/;
+const validId = value => typeof value === 'string' && idPattern.test(value);
 const day = 86400000;
 const lifetime = { crowd: 3600000, incident: 7 * day, hazard: 7 * day, buddy: day, report: 7 * day };
 const text = (value, length) => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, length) : '';
@@ -12,11 +13,11 @@ const privateKinds = new Set(['incident', 'report']);
 const maxRecords = 250;
 
 export function sanitizeRecord(input, now = Date.now()) {
-  if (!input || !idPattern.test(input.id ?? '') || !recordKinds.includes(input.kind) || !stations.has(input.station)) return null;
+  if (!input || !validId(input.id) || !recordKinds.includes(input.kind) || !stations.has(input.station)) return null;
   const { kind, id, station } = input;
   const result = { id, kind, station, at: now, status: kind === 'crowd' ? 'visible' : 'pending' };
   if (kind === 'crowd') return ['light', 'moderate', 'packed'].includes(input.level) ? { ...result, level: input.level } : null;
-  if (kind === 'report') return idPattern.test(input.target ?? '') ? { ...result, target: input.target } : null;
+  if (kind === 'report') return validId(input.target) ? { ...result, target: input.target } : null;
   result.title = text(input.title, 70);
   result.detail = text(input.detail, 220);
   if (!result.title || /https?:|www\.|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|\d[\d .()-]{6,}\d/i.test(result.title + ' ' + result.detail)) return null;
@@ -133,18 +134,18 @@ export async function writeCommunity(input, { adminKey = '', owner = '' } = {}) 
       return { error: 'localOnly', status: 503 };
     }
     const record = sanitizeRecord(input);
-    if (!record || !idPattern.test(owner)) return { error: 'invalid', status: 400 };
+    if (!record || !validId(owner)) return { error: 'invalid', status: 400 };
     return writeCrowdReport(record, owner);
   }
   const moderator = adminKey && match(config.admin, adminKey);
   if (input.action === 'delete' || ['visible', 'resolved', 'hidden'].includes(input.action)) {
-    if (!idPattern.test(input.id ?? '') || (!moderator && !(input.action === 'delete' && idPattern.test(owner))))
+    if (!validId(input.id) || (!moderator && !(input.action === 'delete' && validId(owner))))
       return { error: 'forbidden', status: 403 };
     const result = await redis(config, 'EVAL', updateScript, 2, ...keys, input.id, input.action, moderator ? 'admin' : 'owner', owner);
     return result === 1 ? { ok: true } : { error: result === 0 ? 'notFound' : 'forbidden', status: result === 0 ? 404 : 403 };
   }
   const record = sanitizeRecord(input);
-  if (!record || !idPattern.test(owner)) return { error: 'invalid', status: 400 };
+  if (!record || !validId(owner)) return { error: 'invalid', status: 400 };
   const result = await redis(config, 'EVAL', writeScript, 2, ...keys, record.id, JSON.stringify({ ...record, owner }), record.at, owner);
   return result ? { ok: true } : { error: 'conflict', status: 409 };
 }
