@@ -79,7 +79,7 @@ const storage = {
 };
 let locale = 'en';
 let active = storage.get('line', 'pink');
-if (!Object.hasOwn(lines, active)) active = 'pink';
+if (typeof active !== 'string' || !Object.hasOwn(lines, active)) active = 'pink';
 let currentStation = storage.get('current-station');
 if (!isBoardable(currentStation)) currentStation = null;
 let gpsSuggestion;
