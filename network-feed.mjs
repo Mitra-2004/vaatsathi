@@ -25,7 +25,7 @@ export function normalizeNetwork(raw, now = Date.now()) {
   for (const item of (Array.isArray(raw.stations) ? raw.stations : []).slice(0, 150)) {
     if (!item || !stations.has(item.station)) continue;
     const stamp = item.observedAt == null ? at : recent(item.observedAt, now, 10 * minute);
-    if (stamp == null) continue;
+    if (stamp == null || (output.stations[item.station]?.at ?? -Infinity) > stamp) continue;
     const forecasts = (Array.isArray(item.forecasts) ? item.forecasts : []).slice(0, 16)
       .map(forecast => ({ at: parseTimestamp(forecast?.at), crowd: percentage(forecast?.crowd) }))
       .filter(forecast => forecast.at > now && forecast.at <= now + 120 * minute && forecast.crowd != null);

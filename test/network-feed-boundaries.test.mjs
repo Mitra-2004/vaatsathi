@@ -15,3 +15,12 @@ test('departures are sorted and bounded; valid zero occupancy is retained', () =
   assert.deepEqual(output.departures.map(row => row.at), [now, now+300000]);
   assert.deepEqual(output.exits, [{name:'North',landmark:'',state:'open',stepFree:false}]);
 });
+
+test('older duplicate station readings cannot replace a newer snapshot', () => {
+  const older = { station: 'pcmc', observedAt: at(-60000), crowd: 94 };
+  const newer = { station: 'pcmc', observedAt: at(0), crowd: 33 };
+  for (const stations of [[older, newer], [newer, older]]) {
+    const result = normalizeNetwork({ observedAt: at(0), stations }, now);
+    assert.equal(result.stations.pcmc.crowd, 33);
+  }
+});
