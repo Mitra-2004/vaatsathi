@@ -145,3 +145,17 @@ test('crowd reports reach other riders without exposing their reporter identifie
     assert.equal(crowdAt(station, 510, { reports: records }).source, 'Rider reports');
   });
 });
+
+test('operator feed dates require strings without discarding valid rows', () => {
+  const observedAt = '2026-12-03T04:34:00Z';
+  const now = Date.parse(observedAt);
+  const crowd = { station: 'wakad', level: 'medium', source: 'fixture' };
+  assert.equal(readCrowd([{ ...crowd, observedAt: [observedAt] }], 'wakad', now), null);
+  assert.equal(readCrowd([{ ...crowd, observedAt, forecast: {
+    level: 'high', at: ['2026-12-03T04:54:00Z']
+  } }], 'wakad', now).forecast, null);
+  const feeder = { ...crowd, route: 'A1', latitude: 18.59, longitude: 73.76 };
+  assert.equal(readFeeder([{ ...feeder, observedAt: [observedAt] }, {
+    ...feeder, observedAt
+  }], 'wakad', now).length, 1);
+});

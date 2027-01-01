@@ -3,8 +3,9 @@ import { stations } from './public/network.mjs';
 // Each configured endpoint is an approved operator or aggregator feed. URLs
 // and optional bearer credentials are read only from the server environment.
 const occupancyLevels = new Set(['low', 'medium', 'high']);
+const parseTimestamp = value => typeof value === 'string' ? Date.parse(value) : NaN;
 const fresh = (value, now, maxAge) => {
-  const timestamp = Date.parse(value);
+  const timestamp = parseTimestamp(value);
   return Number.isFinite(timestamp) && timestamp >= now - maxAge && timestamp <= now + 30000;
 };
 const sourceName = value => typeof value === 'string' ? value.trim().slice(0, 100) : '';
@@ -45,7 +46,7 @@ export function readCrowd(records, station, now) {
   candidates.sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt));
   const record = candidates[0];
   if (!record) return null;
-  const forecastTime = Date.parse(record.forecast?.at);
+  const forecastTime = parseTimestamp(record.forecast?.at);
   const forecast = occupancyLevels.has(record.forecast?.level) &&
     forecastTime > now && forecastTime <= now + 3600000
     ? { level: record.forecast.level, at: new Date(forecastTime).toISOString() } : historicalForecast(records, record, station, now);
