@@ -30,7 +30,15 @@ export function crowdAt(station, minute, { reports = [], network, crowdStations,
   const relevant = samples.filter(report => now - report.at + lead * 60000 <= 45 * 60000);
   if (!demo && upstream && now - upstream.at <= 10 * 60000 && now >= upstream.at) {
     if (lead === 0 && upstream.crowd != null) return { score: upstream.crowd, source: 'Operator feed', at: upstream.at, count: 1 };
-    const forecast = upstream.forecasts?.find(item => item.at > now && Math.abs(item.at - (now + lead * 60000)) <= 8 * 60000);
+    const target = now + lead * 60000;
+    let forecast;
+    let closest = 8 * 60000;
+    for (const item of upstream.forecasts ?? []) {
+      const distance = Math.abs(item.at - target);
+      if (item.at <= now || distance > closest || (forecast && distance === closest)) continue;
+      forecast = item;
+      closest = distance;
+    }
     if (lead > 0 && forecast) return { score: forecast.crowd, source: 'Operator forecast', at: upstream.at, count: 1 };
   }
   const crowdFeed = crowdStations?.[station];
