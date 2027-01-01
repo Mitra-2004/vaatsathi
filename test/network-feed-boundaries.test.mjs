@@ -24,3 +24,16 @@ test('older duplicate station readings cannot replace a newer snapshot', () => {
     assert.equal(result.stations.pcmc.crowd, 33);
   }
 });
+
+test('operator lines and departures reject arrays in place of corridor IDs', () => {
+  const result = normalizeNetwork({
+    observedAt: at(0),
+    lines: [{ line: ['purple'], state: 'suspended' }],
+    stations: [{ station: 'pcmc', departures: [
+      { line: ['purple'], destination: 'PCMC', at: at(0) },
+      { line: 'purple', destination: 'PCMC', at: at(1) }
+    ] }]
+  }, now);
+  assert.deepEqual(result.lines, {});
+  assert.deepEqual(result.stations.pcmc.departures.map(({ line }) => line), ['purple']);
+});

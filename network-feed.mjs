@@ -8,9 +8,10 @@ const recent = (value, now, age) => {
 };
 const percentage = value => Number.isFinite(value) && value >= 0 && value <= 100 ? Math.round(value) : null;
 const info = value => typeof value === 'string' ? value.trim().slice(0, 100) : '';
+const knownLine = line => typeof line === 'string' && Object.hasOwn(lines, line);
 const arrivals = (values, now) => (Array.isArray(values) ? values : []).slice(0, 25)
   .map(item => ({ at: parseTimestamp(item?.at), destination: info(item?.destination), line: item?.line }))
-  .filter(item => item.at >= now && item.at <= now + 120 * minute && item.destination && Object.hasOwn(lines, item.line))
+  .filter(item => item.at >= now && item.at <= now + 120 * minute && item.destination && knownLine(item.line))
   .sort((a, b) => a.at - b.at);
 
 export function normalizeNetwork(raw, now = Date.now()) {
@@ -18,7 +19,7 @@ export function normalizeNetwork(raw, now = Date.now()) {
   const output = { at, lines: {}, stations: {} };
   if (at == null) return output;
   for (const item of (Array.isArray(raw.lines) ? raw.lines : []).slice(0, 12)) {
-    if (!item || !Object.hasOwn(lines, item.line) || !['normal', 'delayed', 'suspended'].includes(item.state)) continue;
+    if (!item || !knownLine(item.line) || !['normal', 'delayed', 'suspended'].includes(item.state)) continue;
     const delay = Number.isFinite(item.delayMinutes) && item.state === 'delayed' ? Math.max(0, Math.min(120, item.delayMinutes)) : 0;
     output.lines[item.line] = { state: item.state, delay, at };
   }
