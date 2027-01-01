@@ -41,7 +41,7 @@ let position;
 let recorder;
 let recordTimer;
 let pendingMic = false;
-let pendingPhoto = false;
+let pendingPhoto;
 let resultData;
 let request;
 let soundRequest;
@@ -161,18 +161,23 @@ photo.addEventListener('change', async () => {
   dismissRequest();
   clearResult();
   status();
-  pendingPhoto = true;
+  const preparation = preparePhoto(file);
+  pendingPhoto = preparation;
+  photo.value = '';
   try {
-    picture = await preparePhoto(file);
+    const prepared = await preparation;
+    if (pendingPhoto === preparation) picture = prepared;
   } catch (error) {
-    status(error.message === 'tooLarge' ? 'tooLarge' : 'invalidMedia');
+    if (pendingPhoto === preparation) status(error.message === 'tooLarge' ? 'tooLarge' : 'invalidMedia');
   } finally {
-    pendingPhoto = false;
-    photo.value = '';
-    refreshAttachments();
+    if (pendingPhoto === preparation) {
+      pendingPhoto = undefined;
+      refreshAttachments();
+    }
   }
 });
 byId('remove-photo').addEventListener('click', () => {
+  pendingPhoto = undefined;
   if (sample) byId('question').value = '';
   sample = false;
   picture = undefined;
