@@ -79,7 +79,7 @@ const storage = {
 };
 let locale = 'en';
 let active = storage.get('line', 'pink');
-if (!Object.hasOwn(lines, active)) active = 'pink';
+if (typeof active !== 'string' || !Object.hasOwn(lines, active)) active = 'pink';
 let currentStation = storage.get('current-station');
 if (!isBoardable(currentStation)) currentStation = null;
 let gpsSuggestion;
@@ -235,14 +235,15 @@ function locateCurrentStation() {
   const button = byId('locate-station');
   gpsSuggestion = undefined;
   const finish = (suggestion, status) => {
+    button.disabled = false;
+    if (locationStatus !== 'gpsChecking') return;
     gpsSuggestion = suggestion;
     locationStatus = status;
-    button.disabled = false;
     renderStationStatus();
   };
+  locationStatus = 'gpsChecking';
   if (!navigator.geolocation) return finish(undefined,'gpsNoMatch');
   button.disabled = true;
-  locationStatus = 'gpsChecking';
   renderStationStatus();
   navigator.geolocation.getCurrentPosition(({ coords }) => {
     const nearby = nearbyStation(coords.latitude,coords.longitude,coords.accuracy);
@@ -454,13 +455,14 @@ async function refreshFeed() {
       signal:AbortSignal.any([request.signal, AbortSignal.timeout(8500)])
     });
     if (request.signal.aborted) return;
-    feeds = response.ok ? await response.json() : undefined;
+    const next = response.ok ? await response.json() : undefined;
+    if (!request.signal.aborted) feeds = next;
   } catch {
     if (!request.signal.aborted) feeds = undefined;
   } finally {
     if (!request.signal.aborted) {
       renderFeed();
-      if (feeds?.configured) feedTimer = setTimeout(refreshFeed, 45000);
+      if (feeds?.configured !== false) feedTimer = setTimeout(refreshFeed, 45000);
     }
   }
 }
@@ -496,6 +498,7 @@ export function initMobility(nextLocale) {
   });
   byId('clear-station').addEventListener('click', () => {
     currentStation = null;
+    gpsSuggestion = undefined;
     locationStatus = undefined;
     storage.remove('current-station');
     renderStationTrack(false);

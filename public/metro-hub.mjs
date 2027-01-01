@@ -32,7 +32,12 @@ const nowMinute = () => demo.time ?? clockMinute(p25.format(new Date()));
 const now = () => Date.now();
 
 function read(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  try {
+    const stored = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(fallback) && !Array.isArray(stored)) return fallback;
+    if (typeof fallback === 'string' && typeof stored !== 'string') return fallback;
+    return stored ?? fallback;
+  } catch { return fallback; }
 }
 
 function save(key, value) {
@@ -552,7 +557,9 @@ function restoreTrip(query, announce = false) {
   formField('from').value = query.get('from');
   formField('to').value = query.get('to');
   if (clockMinute(query.get('depart')) != null) formField('start').value = query.get('depart');
-  if (clockMinute(query.get('arrive')) != null) formField('deadline').value = query.get('arrive');
+  const arrival = query.get('arrive');
+  formField('deadline').value = clockMinute(arrival) == null ? '' : arrival;
+  missed = false;
   formField('access').checked = query.get('access') === '1';
   renderRoute();
   if (announce) notice('Saved trip restored.');
