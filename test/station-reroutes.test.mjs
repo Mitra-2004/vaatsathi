@@ -34,3 +34,10 @@ test('nearby reroutes exclude the original endpoints and limit each side to two 
     }
   }
 });
+
+test('nearby reroutes avoid suspended corridors and return no options for missing endpoints', () => {
+  const conditions = { blue: { state: 'suspended' } };
+  const routes = nearbyReroutes('vanaz', 'ramwadi', conditions);
+  assert.deepEqual(routes, []);
+  assert.deepEqual(nearbyReroutes('missing', 'ramwadi', {}), []);
+});
