@@ -37,3 +37,13 @@ test('rider matching deduplicates shared skills and orders equal ranks by title'
   assert.deepEqual(matches.map(({ id, rank }) => [id, rank]), [['both', 4], ['a', 3], ['b', 3]]);
   assert.deepEqual(matches[0].skills, ['sql', 'design']);
 });
+
+test('builder matching scores shared skills against the union of offered and requested skills', () => {
+  const owner = { id: 'owner', tags: 'SQL, sql, design' };
+  const peer = { id: 'peer', title: 'Peer', kind: 'buddy', consent: true, tags: 'sql, maps' };
+  assert.deepEqual(matchBuilders(owner, [peer]).map(({ skills, rank }) => ({ skills, rank })), [
+    { skills: ['sql'], rank: 33 }
+  ]);
+  assert.deepEqual(matchBuilders({ ...owner, tags: ' , ' }, [peer]), []);
+  assert.deepEqual(matchBuilders(owner, [{ ...peer, kind: 'event' }]), []);
+});
