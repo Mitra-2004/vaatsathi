@@ -18,3 +18,9 @@ test('incident rank caps the passenger contribution and prioritizes the intercha
   assert.equal(incidentRank({ ...incident, people: 100 }, now), 100);
   assert.equal(incidentRank({ ...incident, station: 'wakad' }, now), 92);
 });
+
+test('crowd labels switch at the published score bands', () => {
+  for (const [score, label] of [[null, 'Unknown'], [39, 'Light'], [40, 'Moderate'], [69, 'Moderate'], [70, 'Packed']]) {
+    assert.equal(crowdLabel(score), label);
+  }
+});
