@@ -19,3 +19,18 @@ test('station matching returns an exact mapped station and rejects invalid GPS a
   }
   assert.equal(nearbyStation(0, 0, 10), null);
 });
+
+test('nearby reroutes exclude the original endpoints and limit each side to two alternatives', () => {
+  const routes = nearbyReroutes('vanaz', 'ramwadi', {});
+  assert.ok(routes.length > 0);
+  for (const position of ['before', 'after']) {
+    const alternatives = routes.filter(route => route.position === position);
+    assert.ok(alternatives.length <= 2);
+    for (const route of alternatives) {
+      assert.ok(isBoardable(route.station));
+      assert.ok(!['vanaz', 'ramwadi'].includes(route.station));
+      assert.ok(route.km <= 12);
+      assert.ok(route.legs.length > 0);
+    }
+  }
+});
