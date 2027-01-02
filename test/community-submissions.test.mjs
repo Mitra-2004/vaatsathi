@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { sanitizeRecord } from '../community.mjs';
+
+const now = Date.parse('2027-01-02T06:00:00Z');
+const base = { id: 'fixture-record-123', station: 'wakad', kind: 'feedback', title: 'Station lighting' };
+
+test('community titles and details normalize whitespace and enforce length limits', () => {
+  const record = sanitizeRecord({ ...base, title: '  Station   lighting  ', detail: 'x'.repeat(240) }, now);
+  assert.equal(record.title, 'Station lighting');
+  assert.equal(record.detail.length, 220);
+  assert.equal(sanitizeRecord({ ...base, title: '  ' }, now), null);
+});
