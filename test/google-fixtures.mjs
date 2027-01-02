@@ -1,4 +1,5 @@
-const nativeFetch = globalThis.fetch;
+// Resolve Node’s lazy fetch globals before installing the SDK dispatcher.
+const { fetch: nativeFetch, Response } = globalThis;
 if (process.env.VAATSATHI_CROWD_BLOB_ENABLED === '1') {
   const { MockAgent, setGlobalDispatcher } = await import('undici');
   const agent = new MockAgent();
