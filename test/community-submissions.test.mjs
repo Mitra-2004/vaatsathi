@@ -11,3 +11,11 @@ test('community titles and details normalize whitespace and enforce length limit
   assert.equal(record.detail.length, 220);
   assert.equal(sanitizeRecord({ ...base, title: '  ' }, now), null);
 });
+
+test('community events accept upcoming calendar dates and reject rollover dates', () => {
+  const event = { ...base, kind: 'event' };
+  assert.equal(sanitizeRecord({ ...event, date: '2027-02-28' }, now).date, '2027-02-28');
+  for (const date of ['2027-02-29', '2027-2-28', '2027-01-01', '2027-05-01']) {
+    assert.equal(sanitizeRecord({ ...event, date }, now), null, date);
+  }
+});
