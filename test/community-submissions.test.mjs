@@ -26,3 +26,9 @@ test('incident people counts clamp integers and default fractional input to one'
     assert.equal(sanitizeRecord({ ...incident, people }, now).people, expected);
   }
 });
+
+test('buddy profiles accept multilingual skill tags with supported punctuation', () => {
+  const buddy = { ...base, kind: 'buddy', window: 'morning', consent: true };
+  assert.equal(sanitizeRecord({ ...buddy, tags: '  日本語, C++, Node.js  ' }, now).tags, '日本語, C++, Node.js');
+  assert.equal(sanitizeRecord({ ...buddy, tags: 'design/illustration' }, now), null);
+});
