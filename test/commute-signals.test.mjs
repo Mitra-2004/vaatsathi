@@ -24,3 +24,16 @@ test('crowd labels switch at the published score bands', () => {
     assert.equal(crowdLabel(score), label);
   }
 });
+
+test('rider matching deduplicates shared skills and orders equal ranks by title', () => {
+  const owner = { id: 'owner', station: 'wakad', window: 'morning', tags: 'SQL, sql, design' };
+  const candidates = [
+    { ...owner, id: 'b', title: 'Beta', tags: 'SQL' },
+    { ...owner, id: 'a', title: 'Alpha', tags: ' DESIGN ' },
+    { ...owner, id: 'both', title: 'Both', tags: 'design,sql' },
+    { ...owner, id: 'elsewhere', station: 'pcmc' }
+  ];
+  const matches = matchRiders(owner, candidates);
+  assert.deepEqual(matches.map(({ id, rank }) => [id, rank]), [['both', 4], ['a', 3], ['b', 3]]);
+  assert.deepEqual(matches[0].skills, ['sql', 'design']);
+});
