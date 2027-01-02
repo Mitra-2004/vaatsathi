@@ -32,3 +32,10 @@ test('buddy profiles accept multilingual skill tags with supported punctuation',
   assert.equal(sanitizeRecord({ ...buddy, tags: '  日本語, C++, Node.js  ' }, now).tags, '日本語, C++, Node.js');
   assert.equal(sanitizeRecord({ ...buddy, tags: 'design/illustration' }, now), null);
 });
+
+test('crowd submissions keep the reported level and derive status and time on the server', () => {
+  assert.deepEqual(sanitizeRecord({ ...base, kind: 'crowd', level: 'packed', at: 0, status: 'pending' }, now), {
+    id: base.id, kind: 'crowd', station: base.station, at: now, status: 'visible', level: 'packed'
+  });
+  assert.equal(sanitizeRecord({ ...base, kind: 'crowd', level: 'high' }, now), null);
+});
