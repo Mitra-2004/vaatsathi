@@ -11,3 +11,10 @@ test('incident rank drops at five-minute boundaries and stops decaying after an 
   assert.equal(incidentRank(incident, now + 3600000), 34);
   assert.equal(incidentRank(incident, now + 7200000), 34);
 });
+
+test('incident rank caps the passenger contribution and prioritizes the interchange', () => {
+  const incident = { category: 'medical', station: 'district-court', people: 10, at: now };
+  assert.equal(incidentRank(incident, now), 100);
+  assert.equal(incidentRank({ ...incident, people: 100 }, now), 100);
+  assert.equal(incidentRank({ ...incident, station: 'wakad' }, now), 92);
+});
