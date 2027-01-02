@@ -19,3 +19,10 @@ test('community events accept upcoming calendar dates and reject rollover dates'
     assert.equal(sanitizeRecord({ ...event, date }, now), null, date);
   }
 });
+
+test('incident people counts clamp integers and default fractional input to one', () => {
+  const incident = { ...base, kind: 'incident', category: 'access' };
+  for (const [people, expected] of [[0, 1], [100, 100], [101, 100], [2.5, 1], [4, 4]]) {
+    assert.equal(sanitizeRecord({ ...incident, people }, now).people, expected);
+  }
+});
